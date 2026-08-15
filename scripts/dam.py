@@ -8,12 +8,17 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
+from dam_experiment.brief import interpret_brief
 from dam_experiment.generate import generate_from_files
 
 
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="dam", description="Experimental Design Abstraction Model CLI")
     sub = p.add_subparsers(dest="command", required=True)
+
+    b = sub.add_parser("brief", help="Interpret natural-language direction into a Creative Brief")
+    b.add_argument("input", help="Natural-language text, or path to a UTF-8 text file")
+    b.add_argument("--output", help="Write brief JSON to this path")
 
     g = sub.add_parser("generate", help="Generate SVG candidates from a Creative Brief")
     g.add_argument("brief", help="Path to brief JSON")
@@ -25,8 +30,25 @@ def build_parser() -> argparse.ArgumentParser:
     return p
 
 
+def _brief_input(value: str) -> str:
+    path = Path(value)
+    if path.exists() and path.is_file():
+        return path.read_text(encoding="utf-8").strip()
+    return value
+
+
 def main(argv=None) -> int:
     args = build_parser().parse_args(argv)
+    if args.command == "brief":
+        result = interpret_brief(_brief_input(args.input))
+        payload = json.dumps(result, ensure_ascii=False, indent=2)
+        if args.output:
+            out = Path(args.output)
+            out.parent.mkdir(parents=True, exist_ok=True)
+            out.write_text(payload + "\n", encoding="utf-8")
+        print(payload)
+        return 0
+
     if args.command == "generate":
         result = generate_from_files(
             args.brief,
