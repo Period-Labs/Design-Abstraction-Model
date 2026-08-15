@@ -11,7 +11,7 @@ from .knowledge import load_patterns, retrieve_patterns
 from .projection import project_pattern
 from .rendering import render_svg_layered
 from .repair import critic_guided_repair
-from .visual import build_visual_plan, critique_visual_plan
+from .visual import build_image_analysis_request, build_visual_plan, critique_visual_plan
 
 
 def _pattern_map(patterns: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
@@ -41,7 +41,48 @@ def _apply_brief_constraints(brief: dict[str, Any], fixture: dict[str, Any]) -> 
     return model
 
 
-def generate_from_brief(brief: dict[str, Any], fixture: dict[str, Any], patterns: list[dict[str, Any]], *, top_k: int = 3, repair: bool = True) -> dict[str, Any]:
+def _resolve_asset_path(value: str, asset_root: str | Path | None) -> Path:
+    path = Path(value)
+    if path.is_absolute() or asset_root is None:
+        return path
+    return Path(asset_root) / path
+
+
+def _analyze_bound_asset(visual_plan: dict[str, Any], projected: dict[str, Any], asset_root: str | Path | None) -> dict[str, Any]:
+    binding = visual_plan.get("binding", {})
+    value = binding.get("asset")
+    if not value:
+        return {"status": "not-bound", "evidence": None}
+
+    path = _resolve_asset_path(str(value), asset_root)
+    if not path.exists():
+        return {"status": "file-not-found", "path": str(path), "evidence": None}
+
+    request = build_image_analysis_request(projected)
+    try:
+        from .visual_analyzer import analyze_image
+        evidence = analyze_image(
+            path,
+            overlay_regions=request.get("overlay_regions", []),
+            target_aspect_ratio=request.get("target_aspect_ratio"),
+        )
+        return {"status": "analyzed", "path": str(path), "request": request, "evidence": evidence}
+    except RuntimeError as exc:
+        return {"status": "dependency-unavailable", "path": str(path), "error": str(exc), "request": request, "evidence": None}
+    except Exception as exc:  # evidence failure must not destroy the whole candidate set
+        return {"status": "analysis-failed", "path": str(path), "error": f"{type(exc).__name__}: {exc}", "request": request, "evidence": None}
+
+
+def generate_from_brief(
+    brief: dict[str, Any],
+    fixture: dict[str, Any],
+    patterns: list[dict[str, Any]],
+    *,
+    top_k: int = 3,
+    repair: bool = True,
+    analyze_assets: bool = False,
+    asset_root: str | Path | None = None,
+) -> dict[str, Any]:
     """Run the experimental end-to-end DAM generation pipeline."""
     content_model = brief.get("content_model", {})
     content_fixture, content_trace = apply_content_model(fixture, content_model)
@@ -53,11 +94,21 @@ def generate_from_brief(brief: dict[str, Any], fixture: dict[str, Any], patterns
     for rank, match in enumerate(ranked, start=1):
         pattern = patterns_by_id[match["pattern_id"]]
         visual_plan = build_visual_plan(brief, content_model, pattern["id"])
-        visual_critique = critique_visual_plan(visual_plan)
         projected, projection_trace = project_pattern(constrained_fixture, pattern["id"])
         projected["visual_plan"] = visual_plan
-        initial_critique = critique_pattern(pattern, projected)
 
+        visual_analysis = {"status": "not-requested", "evidence": None}
+        if analyze_assets:
+            visual_analysis = _analyze_bound_asset(visual_plan, projected, asset_root)
+        visual_critique = critique_visual_plan(visual_plan, visual_analysis.get("evidence"))
+        if analyze_assets and visual_analysis.get("status") not in {"analyzed", "not-bound"}:
+            visual_critique.setdefault("unknowns", []).append({
+                "type": "pixel-evidence",
+                "status": visual_analysis.get("status"),
+                "detail": visual_analysis.get("error") or visual_analysis.get("path"),
+            })
+
+        initial_critique = critique_pattern(pattern, projected)
         repair_result = None
         final_model = deepcopy(projected)
         final_critique = initial_critique
@@ -71,6 +122,7 @@ def generate_from_brief(brief: dict[str, Any], fixture: dict[str, Any], patterns
             "rank": rank,
             "pattern": match,
             "visual_plan": visual_plan,
+            "visual_analysis": visual_analysis,
             "visual_critique": visual_critique,
             "projection": projection_trace,
             "initial_critique": initial_critique,
@@ -87,7 +139,7 @@ def generate_from_brief(brief: dict[str, Any], fixture: dict[str, Any], patterns
         "candidates": candidates,
         "policy": {
             "content": "provided content is materialized with provenance; missing factual content is not invented",
-            "visual": "asset need is described provider-independently; missing assets and evidence-dependent visual checks remain explicit",
+            "visual": "asset need is provider-independent; optional pixel evidence resolves only measurable visual questions",
             "retrieval": "contextual-fit ranking only",
             "constraints": "deterministic preservation becomes hard DAM constraints; perceptual requirements remain critic obligations",
             "critique": "pattern-specific diagnostics",
@@ -113,11 +165,17 @@ def write_generation(result: dict[str, Any], output_dir: str | Path) -> dict[str
         filename = f'{c["rank"]}-{pid}.svg'
         visual_filename = f'{c["rank"]}-{pid}-visual-plan.json'
         (out / filename).write_text(c["svg"], encoding="utf-8")
-        (out / visual_filename).write_text(json.dumps({"plan": c["visual_plan"], "critique": c["visual_critique"]}, ensure_ascii=False, indent=2), encoding="utf-8")
+        visual_payload = {
+            "plan": c["visual_plan"],
+            "analysis": c.get("visual_analysis"),
+            "critique": c["visual_critique"],
+        }
+        (out / visual_filename).write_text(json.dumps(visual_payload, ensure_ascii=False, indent=2), encoding="utf-8")
         summary["candidates"].append({
             "rank": c["rank"],
             "pattern": c["pattern"],
             "visual_plan": c["visual_plan"],
+            "visual_analysis": c.get("visual_analysis"),
             "visual_critique": c["visual_critique"],
             "visual_plan_file": visual_filename,
             "projection": c["projection"],
@@ -132,9 +190,22 @@ def write_generation(result: dict[str, Any], output_dir: str | Path) -> dict[str
     return summary
 
 
-def generate_from_files(brief_path: str | Path, fixture_path: str | Path, patterns_dir: str | Path, output_dir: str | Path, *, top_k: int = 3, repair: bool = True) -> dict[str, Any]:
+def generate_from_files(
+    brief_path: str | Path,
+    fixture_path: str | Path,
+    patterns_dir: str | Path,
+    output_dir: str | Path,
+    *,
+    top_k: int = 3,
+    repair: bool = True,
+    analyze_assets: bool = False,
+    asset_root: str | Path | None = None,
+) -> dict[str, Any]:
     brief = json.loads(Path(brief_path).read_text(encoding="utf-8"))
     fixture = load_model(fixture_path)
     patterns = load_patterns(patterns_dir)
-    result = generate_from_brief(brief, fixture, patterns, top_k=top_k, repair=repair)
+    result = generate_from_brief(
+        brief, fixture, patterns, top_k=top_k, repair=repair,
+        analyze_assets=analyze_assets, asset_root=asset_root,
+    )
     return write_generation(result, output_dir)
