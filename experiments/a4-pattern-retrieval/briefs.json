@@ -1,0 +1,14 @@
+{
+  "visual_first": {
+    "medium": "print-poster",
+    "intent": ["increase-primary-visual-focus", "increase-first-impression-impact"],
+    "art_direction_cues": ["poster-like", "bold", "visual-first"],
+    "content_conditions": ["one-strong-primary-visual", "relatively-low-information-density"]
+  },
+  "information_first": {
+    "medium": "print-poster",
+    "intent": ["improve-information-understanding", "support-reading-flow"],
+    "art_direction_cues": ["editorial", "calm", "readable"],
+    "content_conditions": ["moderate-to-high-information-density", "multiple-semantic-groups", "reading-order-is-important"]
+  }
+}
