@@ -19,6 +19,8 @@ def create_from_text(
     top_k: int = 3,
     repair: bool = True,
     propose_content: bool = False,
+    analyze_assets: bool = False,
+    asset_root: str | Path | None = None,
 ) -> dict[str, Any]:
     """Natural-language entrypoint for the experimental DAM generator."""
     brief = interpret_brief(text)
@@ -30,7 +32,15 @@ def create_from_text(
 
     fixture = load_model(fixture_path)
     patterns = load_patterns(patterns_dir)
-    result = generate_from_brief(brief, fixture, patterns, top_k=top_k, repair=repair)
+    result = generate_from_brief(
+        brief,
+        fixture,
+        patterns,
+        top_k=top_k,
+        repair=repair,
+        analyze_assets=analyze_assets,
+        asset_root=asset_root,
+    )
     summary = write_generation(result, output_dir)
     out = Path(output_dir)
     (out / "brief.json").write_text(json.dumps(brief, ensure_ascii=False, indent=2), encoding="utf-8")
