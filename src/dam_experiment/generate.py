@@ -16,6 +16,40 @@ def _pattern_map(patterns: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
     return {p["id"]: p for p in patterns}
 
 
+def _apply_brief_constraints(brief: dict[str, Any], fixture: dict[str, Any]) -> dict[str, Any]:
+    """Translate supported Creative Brief constraints into DAM constraints/requirements.
+
+    Content preservation is deterministic and can be a hard constraint.
+    Legibility is evaluative, so it is recorded as a critic requirement rather
+    than pretending the current engine can prove it before rendering.
+    """
+    model = deepcopy(fixture)
+    constraints = model.setdefault("constraints", [])
+    requirements = model.setdefault("evaluation_requirements", [])
+
+    role_to_object = {
+        o.get("semantic_role"): o.get("id")
+        for o in model.get("objects", [])
+        if o.get("semantic_role") and o.get("id")
+    }
+
+    for item in brief.get("constraints", []):
+        ctype = item.get("type")
+        if ctype == "preserve-date" and role_to_object.get("event-date"):
+            constraints.append({"type": "preserve-property", "object": role_to_object["event-date"], "property": "content", "hard": True, "source": "creative-brief"})
+        elif ctype == "preserve-venue" and role_to_object.get("venue"):
+            constraints.append({"type": "preserve-property", "object": role_to_object["venue"], "property": "content", "hard": True, "source": "creative-brief"})
+        elif ctype == "must-remain-legible":
+            requirements.append({"type": "legibility", "targets": ["event-date", "venue"], "source": "creative-brief", "status": "requires-evaluation"})
+
+    model["brief_constraints_applied"] = {
+        "source_constraints": brief.get("constraints", []),
+        "hard_constraints_added": [c for c in constraints if c.get("source") == "creative-brief"],
+        "evaluation_requirements_added": [r for r in requirements if r.get("source") == "creative-brief"],
+    }
+    return model
+
+
 def generate_from_brief(
     brief: dict[str, Any],
     fixture: dict[str, Any],
@@ -27,18 +61,20 @@ def generate_from_brief(
     """Run the first end-to-end DAM generation pipeline.
 
     Pipeline:
-      brief -> pattern retrieval -> projection -> critique -> optional repair -> SVG
+      brief -> constraint projection -> pattern retrieval -> projection ->
+      critique -> optional repair -> SVG
 
     The function intentionally returns all candidates and traces. Selection is
     not collapsed to one universal aesthetic score.
     """
+    constrained_fixture = _apply_brief_constraints(brief, fixture)
     ranked = retrieve_patterns(brief, patterns, top_k=top_k)
     patterns_by_id = _pattern_map(patterns)
     candidates = []
 
     for rank, match in enumerate(ranked, start=1):
         pattern = patterns_by_id[match["pattern_id"]]
-        projected, projection_trace = project_pattern(fixture, pattern["id"])
+        projected, projection_trace = project_pattern(constrained_fixture, pattern["id"])
         initial_critique = critique_pattern(pattern, projected)
 
         repair_result = None
@@ -63,9 +99,11 @@ def generate_from_brief(
 
     return {
         "brief": brief,
+        "constraint_projection": constrained_fixture.get("brief_constraints_applied", {}),
         "candidates": candidates,
         "policy": {
             "retrieval": "contextual-fit ranking only",
+            "constraints": "deterministic preservation becomes hard DAM constraints; perceptual requirements remain critic obligations",
             "critique": "pattern-specific diagnostics",
             "repair": "observed and explainable failures only",
             "selection": "no universal aesthetic score; retain candidate set and evidence",
@@ -78,6 +116,7 @@ def write_generation(result: dict[str, Any], output_dir: str | Path) -> dict[str
     out.mkdir(parents=True, exist_ok=True)
     summary = {
         "brief": result["brief"],
+        "constraint_projection": result.get("constraint_projection", {}),
         "policy": result["policy"],
         "candidates": [],
     }
