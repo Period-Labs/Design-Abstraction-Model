@@ -1,0 +1,7 @@
+{
+  "intent": ["increase-primary-visual-focus", "increase-first-impression-impact"],
+  "medium": "print-poster",
+  "art_direction_cues": ["poster-like", "bold", "immersive"],
+  "content_conditions": ["one-strong-primary-visual", "relatively-low-information-density"],
+  "instruction": "地域のクラフトビールイベント。写真を印象的に使い、若い層向けでポスターらしく力強い感じ。日時と場所は必ず読めるようにする。"
+}
