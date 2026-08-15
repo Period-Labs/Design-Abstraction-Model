@@ -28,6 +28,7 @@ def build_parser() -> argparse.ArgumentParser:
     c.add_argument("--output", default=str(ROOT / "output/dam-create"))
     c.add_argument("--top-k", type=int, default=3)
     c.add_argument("--no-repair", action="store_true")
+    c.add_argument("--propose-content", action="store_true", help="Allow conservative creative-content proposals; factual fields remain unresolved")
 
     g = sub.add_parser("generate", help="Generate SVG candidates from a Creative Brief")
     g.add_argument("brief", help="Path to brief JSON")
@@ -49,6 +50,7 @@ def _brief_input(value: str) -> str:
 def _print_generation_summary(result: dict, output: str) -> None:
     print(json.dumps({
         "output": output,
+        "content_projection": result.get("content_projection", {}),
         "candidates": [
             {
                 "rank": c["rank"],
@@ -82,6 +84,7 @@ def main(argv=None) -> int:
             args.output,
             top_k=args.top_k,
             repair=not args.no_repair,
+            propose_content=args.propose_content,
         )
         _print_generation_summary(result, args.output)
         return 0
