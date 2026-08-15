@@ -6,9 +6,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 
-from dam_experiment.engine import load_model, render_svg
+from dam_experiment.engine import load_model
 from dam_experiment.knowledge import load_patterns, retrieve_patterns
 from dam_experiment.projection import project_pattern
+from dam_experiment.rendering import render_svg_layered
 
 HERE = Path(__file__).parent
 OUT = HERE / "outputs"
@@ -25,7 +26,7 @@ for brief_id, brief in briefs.items():
     for rank, match in enumerate(ranked, start=1):
         projected, trace = project_pattern(fixture, match["pattern_id"])
         filename = f"{brief_id}-{rank}-{match['pattern_id']}.svg"
-        (OUT / filename).write_text(render_svg(projected), encoding="utf-8")
+        (OUT / filename).write_text(render_svg_layered(projected), encoding="utf-8")
         generated.append({"rank": rank, "pattern": match, "projection": trace, "file": filename})
     results[brief_id] = generated
 
