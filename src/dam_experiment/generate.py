@@ -4,6 +4,7 @@ from copy import deepcopy
 from pathlib import Path
 from typing import Any
 
+from .content import apply_content_model
 from .critics import critique_pattern
 from .engine import load_model
 from .knowledge import load_patterns, retrieve_patterns
@@ -17,21 +18,10 @@ def _pattern_map(patterns: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
 
 
 def _apply_brief_constraints(brief: dict[str, Any], fixture: dict[str, Any]) -> dict[str, Any]:
-    """Translate supported Creative Brief constraints into DAM constraints/requirements.
-
-    Content preservation is deterministic and can be a hard constraint.
-    Legibility is evaluative, so it is recorded as a critic requirement rather
-    than pretending the current engine can prove it before rendering.
-    """
     model = deepcopy(fixture)
     constraints = model.setdefault("constraints", [])
     requirements = model.setdefault("evaluation_requirements", [])
-
-    role_to_object = {
-        o.get("semantic_role"): o.get("id")
-        for o in model.get("objects", [])
-        if o.get("semantic_role") and o.get("id")
-    }
+    role_to_object = {o.get("semantic_role"): o.get("id") for o in model.get("objects", []) if o.get("semantic_role") and o.get("id")}
 
     for item in brief.get("constraints", []):
         ctype = item.get("type")
@@ -50,24 +40,15 @@ def _apply_brief_constraints(brief: dict[str, Any], fixture: dict[str, Any]) -> 
     return model
 
 
-def generate_from_brief(
-    brief: dict[str, Any],
-    fixture: dict[str, Any],
-    patterns: list[dict[str, Any]],
-    *,
-    top_k: int = 3,
-    repair: bool = True,
-) -> dict[str, Any]:
+def generate_from_brief(brief: dict[str, Any], fixture: dict[str, Any], patterns: list[dict[str, Any]], *, top_k: int = 3, repair: bool = True) -> dict[str, Any]:
     """Run the first end-to-end DAM generation pipeline.
 
     Pipeline:
-      brief -> constraint projection -> pattern retrieval -> projection ->
-      critique -> optional repair -> SVG
-
-    The function intentionally returns all candidates and traces. Selection is
-    not collapsed to one universal aesthetic score.
+      brief -> content materialization -> constraint projection -> pattern
+      retrieval -> composition projection -> critique -> repair -> SVG
     """
-    constrained_fixture = _apply_brief_constraints(brief, fixture)
+    content_fixture, content_trace = apply_content_model(fixture, brief.get("content_model", {}))
+    constrained_fixture = _apply_brief_constraints(brief, content_fixture)
     ranked = retrieve_patterns(brief, patterns, top_k=top_k)
     patterns_by_id = _pattern_map(patterns)
     candidates = []
@@ -99,9 +80,11 @@ def generate_from_brief(
 
     return {
         "brief": brief,
+        "content_projection": content_trace,
         "constraint_projection": constrained_fixture.get("brief_constraints_applied", {}),
         "candidates": candidates,
         "policy": {
+            "content": "provided content is materialized with provenance; missing required content remains explicit and is not invented",
             "retrieval": "contextual-fit ranking only",
             "constraints": "deterministic preservation becomes hard DAM constraints; perceptual requirements remain critic obligations",
             "critique": "pattern-specific diagnostics",
@@ -116,6 +99,7 @@ def write_generation(result: dict[str, Any], output_dir: str | Path) -> dict[str
     out.mkdir(parents=True, exist_ok=True)
     summary = {
         "brief": result["brief"],
+        "content_projection": result.get("content_projection", {}),
         "constraint_projection": result.get("constraint_projection", {}),
         "policy": result["policy"],
         "candidates": [],
@@ -140,15 +124,7 @@ def write_generation(result: dict[str, Any], output_dir: str | Path) -> dict[str
     return summary
 
 
-def generate_from_files(
-    brief_path: str | Path,
-    fixture_path: str | Path,
-    patterns_dir: str | Path,
-    output_dir: str | Path,
-    *,
-    top_k: int = 3,
-    repair: bool = True,
-) -> dict[str, Any]:
+def generate_from_files(brief_path: str | Path, fixture_path: str | Path, patterns_dir: str | Path, output_dir: str | Path, *, top_k: int = 3, repair: bool = True) -> dict[str, Any]:
     brief = json.loads(Path(brief_path).read_text(encoding="utf-8"))
     fixture = load_model(fixture_path)
     patterns = load_patterns(patterns_dir)
