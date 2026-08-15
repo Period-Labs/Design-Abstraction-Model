@@ -1,0 +1,28 @@
+name: DAM experimental generator
+
+on:
+  push:
+    branches:
+      - exp/dam-v0.1-engine
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install test runner
+        run: python -m pip install pytest
+      - name: Run tests
+        run: PYTHONPATH=src pytest -q
+      - name: Run generator smoke test
+        run: |
+          python scripts/dam.py generate experiments/first-generator-cli/brief.json \
+            --fixture examples/a4-event-flyer/base.json \
+            --patterns knowledge/patterns \
+            --output /tmp/dam-output
+          test -f /tmp/dam-output/result.json
+          test -n "$(find /tmp/dam-output -name '*.svg' -print -quit)"
