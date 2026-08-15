@@ -1,0 +1,61 @@
+{
+  "id": "poster-visual-overlay",
+  "kind": "design-knowledge-pattern",
+  "status": "experimental",
+  "name": "Poster / Visual Overlay",
+  "intent": [
+    "increase-primary-visual-focus",
+    "increase-first-impression-impact",
+    "integrate-message-and-primary-visual"
+  ],
+  "medium_scope": ["print-poster", "single-page-graphic"],
+  "art_direction_cues": ["poster-like", "bold", "immersive", "visual-first"],
+  "content_conditions": {
+    "preferred": [
+      "one-strong-primary-visual",
+      "relatively-low-information-density",
+      "headline-can-overlay-visual"
+    ]
+  },
+  "strategy": {
+    "type": "composition-strategy",
+    "operations": [
+      "expand-primary-visual-to-background-region",
+      "overlay-primary-message-on-visual",
+      "group-secondary-information-away-from-hero",
+      "increase-hierarchy-separation"
+    ]
+  },
+  "tradeoffs": [
+    "requires-text-legibility-over-image",
+    "depends-on-image-contrast-or-negative-space",
+    "high-information-density-may-reduce-effectiveness",
+    "may-require-overlay-treatment-or-crop-adjustment"
+  ],
+  "evaluation_axes": [
+    "primary-visual-focus",
+    "message-visual-integration",
+    "headline-legibility",
+    "hierarchy",
+    "information-density"
+  ],
+  "evidence": [
+    {
+      "type": "human-preference-observation",
+      "experiment": "a4-composition-strategies",
+      "date": "2026-08-15",
+      "context": {
+        "intent": "increase-primary-visual-focus",
+        "alternatives": ["hero-dominant", "editorial", "poster-overlay"]
+      },
+      "preferred": "poster-overlay",
+      "interpretation": "The overlay strategy was considered the likely selection for this intent. This is one preference observation, not a universal design rule.",
+      "confidence": "low"
+    }
+  ],
+  "confidence": "low",
+  "provenance": {
+    "source": "DAM reference experiment and human evaluation",
+    "repository_experiment": "experiments/a4-composition-strategies"
+  }
+}
