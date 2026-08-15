@@ -68,6 +68,49 @@ def build_visual_plan(brief: dict[str, Any], content_model: dict[str, Any], patt
     }
 
 
+def build_image_analysis_request(model: dict[str, Any]) -> dict[str, Any]:
+    """Translate candidate geometry into provider-neutral pixel analysis inputs.
+
+    v0.1 assumes direct image-to-region mapping. A future crop/fit transform must
+    replace this approximation before pixel boxes can be considered exact.
+    """
+    objects = {o.get("id"): o for o in model.get("objects", []) if o.get("id")}
+    hero = objects.get("hero") or next((o for o in model.get("objects", []) if o.get("semantic_role") == "primary-visual"), None)
+    if not hero:
+        return {"target_aspect_ratio": None, "overlay_regions": [], "status": "no-primary-visual-object"}
+
+    hg = hero.get("geometry", {})
+    hw, hh = float(hg.get("width", 0)), float(hg.get("height", 0))
+    target_ratio = hw / hh if hw > 0 and hh > 0 else None
+    regions = []
+
+    if hw > 0 and hh > 0:
+        for obj in model.get("objects", []):
+            if obj.get("type") != "text" or not obj.get("render_style", {}).get("overlay"):
+                continue
+            g = obj.get("geometry", {})
+            left = max(float(g.get("x", 0)), float(hg.get("x", 0)))
+            top = max(float(g.get("y", 0)), float(hg.get("y", 0)))
+            right = min(float(g.get("x", 0)) + float(g.get("width", 0)), float(hg.get("x", 0)) + hw)
+            bottom = min(float(g.get("y", 0)) + float(g.get("height", 0)), float(hg.get("y", 0)) + hh)
+            if right <= left or bottom <= top:
+                continue
+            regions.append({
+                "id": obj.get("id"),
+                "x": round((left - float(hg.get("x", 0))) / hw, 6),
+                "y": round((top - float(hg.get("y", 0))) / hh, 6),
+                "width": round((right - left) / hw, 6),
+                "height": round((bottom - top) / hh, 6),
+            })
+
+    return {
+        "target_aspect_ratio": round(target_ratio, 6) if target_ratio else None,
+        "overlay_regions": regions,
+        "status": "ready",
+        "assumption": "direct image-to-target-region mapping; cover-crop transform not yet modeled",
+    }
+
+
 def critique_visual_plan(visual_plan: dict[str, Any], evidence: dict[str, Any] | None = None) -> dict[str, Any]:
     """Report blockers, measured visual evidence, and true unknowns separately."""
     asset_brief = visual_plan.get("asset_brief", {})
@@ -116,7 +159,6 @@ def critique_visual_plan(visual_plan: dict[str, Any], evidence: dict[str, Any] |
                 if float(region.get("negative_space_score", 0)) < 0.45:
                     risks.append({"type": "overlay-complexity", "status": "risk", "region": region.get("id"), "reason": "text region has high local luminance variation/edge energy"})
 
-        # These require semantic/subject or composition understanding beyond v0.1 pixels.
         for axis in requested_axes:
             if axis in {"subject-occlusion", "visual-focus", "visual-balance-with-text-column"}:
                 unknowns.append({"type": axis, "status": "requires-semantic-or-composition-analysis"})
