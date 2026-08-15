@@ -1,4 +1,4 @@
-from dam_experiment.visual import build_asset_brief, build_visual_plan
+from dam_experiment.visual import build_asset_brief, build_visual_plan, critique_visual_plan
 
 
 def content_model(status="required-but-missing", value=None):
@@ -45,3 +45,17 @@ def test_provided_asset_remains_bound_without_replacing_source():
     assert result["asset_brief"]["status"] == "provided"
     assert result["binding"]["status"] == "bound-user-asset"
     assert result["binding"]["asset"] == "assets/beer.jpg"
+
+
+def test_missing_required_visual_is_explicit_blocker():
+    plan = build_visual_plan(brief(), content_model(), "poster-visual-overlay")
+    critique = critique_visual_plan(plan)
+    assert critique["ready_for_visual_validation"] is False
+    assert critique["blockers"][0]["type"] == "asset-required"
+
+
+def test_bound_visual_moves_to_evidence_dependent_unknowns():
+    plan = build_visual_plan(brief(), content_model("provided", "assets/beer.jpg"), "poster-visual-overlay")
+    critique = critique_visual_plan(plan)
+    assert critique["ready_for_visual_validation"] is True
+    assert any(x["type"] == "overlay-legibility" for x in critique["unknowns"])
