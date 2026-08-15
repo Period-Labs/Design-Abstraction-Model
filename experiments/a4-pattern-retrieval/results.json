@@ -1,0 +1,84 @@
+{
+  "visual_first": [
+    {
+      "pattern_id": "poster-visual-overlay",
+      "name": "Poster / Visual Overlay",
+      "match": {
+        "intent": 1.0,
+        "medium": 1.0,
+        "art_direction": 1.0,
+        "content_conditions": 0.667,
+        "evidence_support": 0.333
+      },
+      "retrieval_score": 0.8733,
+      "explanation": "Retrieval score ranks contextual fit only; it is not a design quality score."
+    },
+    {
+      "pattern_id": "hero-dominant",
+      "name": "Hero Dominant",
+      "match": {
+        "intent": 0.5,
+        "medium": 1.0,
+        "art_direction": 0.333,
+        "content_conditions": 0.333,
+        "evidence_support": 0.0
+      },
+      "retrieval_score": 0.4867,
+      "explanation": "Retrieval score ranks contextual fit only; it is not a design quality score."
+    },
+    {
+      "pattern_id": "editorial",
+      "name": "Editorial",
+      "match": {
+        "intent": 0.0,
+        "medium": 1.0,
+        "art_direction": 0.0,
+        "content_conditions": 0.0,
+        "evidence_support": 0.0
+      },
+      "retrieval_score": 0.2,
+      "explanation": "Retrieval score ranks contextual fit only; it is not a design quality score."
+    }
+  ],
+  "information_first": [
+    {
+      "pattern_id": "editorial",
+      "name": "Editorial",
+      "match": {
+        "intent": 1.0,
+        "medium": 1.0,
+        "art_direction": 1.0,
+        "content_conditions": 1.0,
+        "evidence_support": 0.0
+      },
+      "retrieval_score": 0.9,
+      "explanation": "Retrieval score ranks contextual fit only; it is not a design quality score."
+    },
+    {
+      "pattern_id": "poster-visual-overlay",
+      "name": "Poster / Visual Overlay",
+      "match": {
+        "intent": 0.0,
+        "medium": 1.0,
+        "art_direction": 0.0,
+        "content_conditions": 0.0,
+        "evidence_support": 0.333
+      },
+      "retrieval_score": 0.2333,
+      "explanation": "Retrieval score ranks contextual fit only; it is not a design quality score."
+    },
+    {
+      "pattern_id": "hero-dominant",
+      "name": "Hero Dominant",
+      "match": {
+        "intent": 0.0,
+        "medium": 1.0,
+        "art_direction": 0.0,
+        "content_conditions": 0.0,
+        "evidence_support": 0.0
+      },
+      "retrieval_score": 0.2,
+      "explanation": "Retrieval score ranks contextual fit only; it is not a design quality score."
+    }
+  ]
+}
