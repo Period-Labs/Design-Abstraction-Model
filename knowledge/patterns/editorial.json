@@ -1,0 +1,47 @@
+{
+  "id": "editorial",
+  "kind": "design-knowledge-pattern",
+  "status": "experimental",
+  "name": "Editorial",
+  "intent": [
+    "improve-information-understanding",
+    "support-reading-flow",
+    "maintain-visual-quality-with-multiple-information-blocks"
+  ],
+  "medium_scope": ["print-poster", "single-page-graphic", "editorial-page"],
+  "art_direction_cues": ["editorial", "calm", "readable", "structured"],
+  "content_conditions": {
+    "preferred": [
+      "moderate-to-high-information-density",
+      "multiple-semantic-groups",
+      "reading-order-is-important"
+    ]
+  },
+  "strategy": {
+    "type": "composition-strategy",
+    "operations": [
+      "separate-primary-visual-and-information-regions",
+      "group-related-information",
+      "strengthen-reading-sequence",
+      "use-consistent-alignment-and-spacing"
+    ]
+  },
+  "tradeoffs": [
+    "lower-first-impression-impact-than-overlay",
+    "primary-visual-may-feel-secondary-if-hierarchy-is-too-even",
+    "can-become-rigid-if-grid-is-over-applied"
+  ],
+  "evaluation_axes": [
+    "information-clarity",
+    "reading-flow",
+    "grouping",
+    "typographic-hierarchy",
+    "spatial-consistency"
+  ],
+  "evidence": [],
+  "confidence": "low",
+  "provenance": {
+    "source": "DAM composition strategy experiment",
+    "repository_experiment": "experiments/a4-composition-strategies"
+  }
+}
