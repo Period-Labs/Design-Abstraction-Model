@@ -1,0 +1,18 @@
+{
+  "poster-visual-overlay": {
+    "axes": {"primary-visual-focus":0.9849,"message-visual-integration":1.0,"overlay-legibility":null},
+    "risks": [{"risk":"overlay-legibility-unknown","status":"unknown","reason":"primary visual pixel/color data is not available to the current critic"}],
+    "profile_score":0.9924
+  },
+  "editorial": {
+    "axes": {"reading-flow":1.0,"text-collision-free":1.0,"spatial-consistency":1.0,"date-fragmentation":0.65,"body-measure":1.0},
+    "risks": [{"risk":"event-date-wrap","status":"observed","line_count":2,"reason":"event-date is fragmented across lines in the projected geometry"}],
+    "profile_score":0.93
+  },
+  "hero-dominant": {
+    "axes": {"primary-visual-focus":0.7538,"information-separation":1.0,"text-collision-free":1.0,"message-visual-integration":0.0},
+    "risks": [],
+    "profile_score":0.6885
+  },
+  "warning":"Scores belong to different Critic Profiles and must not be directly compared as a universal design ranking."
+}
