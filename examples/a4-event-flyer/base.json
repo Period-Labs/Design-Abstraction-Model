@@ -17,6 +17,7 @@
   ],
   "constraints": [
     {"type": "inside-canvas", "objects": ["headline", "date", "hero", "body", "venue"], "hard": true},
-    {"type": "preserve-order", "relation": "reading-sequence", "hard": true}
+    {"type": "preserve-order", "relation": "reading-sequence", "hard": true},
+    {"type": "preserve-property", "object": "hero", "property": "asset", "hard": true}
   ]
 }

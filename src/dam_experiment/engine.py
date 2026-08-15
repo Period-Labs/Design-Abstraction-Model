@@ -6,6 +6,10 @@ from pathlib import Path
 from typing import Any
 
 
+class ConstraintViolation(ValueError):
+    pass
+
+
 def load_model(path: str | Path) -> dict[str, Any]:
     return json.loads(Path(path).read_text(encoding="utf-8"))
 
@@ -66,23 +70,55 @@ def reflow(model: dict[str, Any]) -> dict[str, Any]:
     return m
 
 
+def _property_locked(model: dict[str, Any], object_id: str, prop: str) -> bool:
+    for c in model.get("constraints", []):
+        if c.get("type") == "preserve-property" and c.get("object") == object_id and c.get("property") == prop:
+            return bool(c.get("hard", True))
+    return False
+
+
+def _assert_unlocked(model: dict[str, Any], object_id: str, prop: str) -> None:
+    if _property_locked(model, object_id, prop):
+        raise ConstraintViolation(f"{object_id}.{prop} is preserved by a hard constraint")
+
+
 def revise_copy(model: dict[str, Any], object_id: str, new_content: str):
+    _assert_unlocked(model, object_id, "content")
     before = deepcopy(model)
     m = deepcopy(model)
     _objects(m)[object_id]["content"] = new_content
     m = reflow(m)
-    return m, diff_models(before, m)
+    record = revision_record(before, m, operation="revise-copy", request={"object": object_id, "content": new_content}, applied={"object": object_id, "content": new_content})
+    return m, record
 
 
-def increase_visual_prominence(model: dict[str, Any], object_id: str, factor: float = 1.12,
-                               preserve: tuple[str, ...] = ("content", "asset")):
+def _fit_scale_inside_canvas(model: dict[str, Any], object_id: str, requested_factor: float):
+    obj = _objects(model)[object_id]
+    g = obj["geometry"]
+    c = model["canvas"]
+    cx, cy = g["x"] + g["width"] / 2, g["y"] + g["height"] / 2
+    left_room = 2 * min(cx, c["width"] - cx)
+    top_room = 2 * min(cy, c["height"] - cy)
+    max_factor_x = left_room / g["width"] if g["width"] else 1.0
+    max_factor_y = top_room / g["height"] if g["height"] else 1.0
+    max_factor = max(0.0, min(max_factor_x, max_factor_y))
+    applied = min(requested_factor, max_factor)
+    adjustments = []
+    if applied < requested_factor:
+        adjustments.append({"constraint": "inside-canvas", "requested_factor": requested_factor, "applied_factor": round(applied, 4), "resolution": "cap-scale"})
+    return applied, adjustments
+
+
+def increase_visual_prominence(model: dict[str, Any], object_id: str, factor: float = 1.12, preserve: tuple[str, ...] = ("content", "asset")):
     before = deepcopy(model)
     m = deepcopy(model)
     objs = _objects(m)
     obj = objs[object_id]
+    _assert_unlocked(m, object_id, "geometry")
+    applied_factor, adjustments = _fit_scale_inside_canvas(m, object_id, factor)
     g = obj["geometry"]
     cx, cy = g["x"] + g["width"] / 2, g["y"] + g["height"] / 2
-    new_w, new_h = g["width"] * factor, g["height"] * factor
+    new_w, new_h = g["width"] * applied_factor, g["height"] * applied_factor
     g["width"], g["height"] = round(new_w, 2), round(new_h, 2)
     g["x"], g["y"] = round(cx - new_w / 2, 2), round(cy - new_h / 2, 2)
     obj["visual_prominence"] = min(1.0, round(obj.get("visual_prominence", 0.5) + 0.08, 3))
@@ -90,11 +126,11 @@ def increase_visual_prominence(model: dict[str, Any], object_id: str, factor: fl
         if other["id"] != object_id and other.get("visual_prominence", 0) > 0.7:
             other["visual_prominence"] = round(max(0.0, other["visual_prominence"] - 0.05), 3)
     m = reflow(m)
-    d = diff_models(before, m)
     before_obj = _objects(before)[object_id]
     after_obj = _objects(m)[object_id]
-    d["preserve_assertions"] = {key: before_obj.get(key) == after_obj.get(key) for key in preserve}
-    return m, d
+    record = revision_record(before, m, operation="increase-visual-prominence", request={"object": object_id, "factor": factor, "preserve": list(preserve)}, applied={"object": object_id, "factor": round(applied_factor, 4)}, constraint_adjustments=adjustments)
+    record["preserve_assertions"] = {key: before_obj.get(key) == after_obj.get(key) for key in preserve}
+    return m, record
 
 
 def diff_models(before: dict[str, Any], after: dict[str, Any]) -> dict[str, Any]:
@@ -110,24 +146,53 @@ def diff_models(before: dict[str, Any], after: dict[str, Any]) -> dict[str, Any]
     return {"changes": changes}
 
 
-def validate(model: dict[str, Any]) -> list[str]:
-    errors = []
+def revision_record(before: dict[str, Any], after: dict[str, Any], operation: str, request: dict[str, Any], applied: dict[str, Any], constraint_adjustments=None):
+    return {"operation": operation, "request": request, "applied": applied, "constraint_adjustments": constraint_adjustments or [], "diff": diff_models(before, after)["changes"], "validation": constraint_report(after)}
+
+
+def constraint_report(model: dict[str, Any]) -> list[dict[str, Any]]:
+    report = []
     c = model["canvas"]
     w, h = c["width"], c["height"]
     for o in model["objects"]:
         g = o["geometry"]
-        if g["x"] < 0 or g["y"] < 0 or g["x"] + g["width"] > w or g["y"] + g["height"] > h:
-            errors.append(f'{o["id"]}: outside canvas')
-    return errors
+        ok = not (g["x"] < 0 or g["y"] < 0 or g["x"] + g["width"] > w or g["y"] + g["height"] > h)
+        report.append({"constraint": "inside-canvas", "object": o["id"], "hard": True, "satisfied": ok})
+    return report
+
+
+def validate(model: dict[str, Any]) -> list[str]:
+    return [f'{r["object"]}: {r["constraint"]}' for r in constraint_report(model) if r["hard"] and not r["satisfied"]]
+
+
+def evaluate(model: dict[str, Any]) -> dict[str, Any]:
+    """Minimal multi-axis evaluator. Scores are diagnostics, not aesthetic truth."""
+    m = reflow(model)
+    report = constraint_report(m)
+    hard = [r for r in report if r["hard"]]
+    constraint_score = 1.0 if not hard else sum(1 for r in hard if r["satisfied"]) / len(hard)
+    objs = _objects(m)
+    sequence = next((r["items"] for r in m.get("relations", []) if r.get("type") == "reading-sequence"), [])
+    order_ok = True
+    last_y = -float("inf")
+    for oid in sequence:
+        y = objs[oid]["geometry"]["y"]
+        if y < last_y:
+            order_ok = False
+            break
+        last_y = y
+    headline = next((o for o in m["objects"] if o.get("semantic_role") == "headline"), None)
+    hierarchy_score = None
+    if headline:
+        max_other = max((o.get("visual_prominence", 0) for o in m["objects"] if o["id"] != headline["id"]), default=0)
+        hierarchy_score = 1.0 if headline.get("visual_prominence", 0) >= max_other else 0.5
+    return {"constraint_satisfaction": round(constraint_score, 3), "reading_order": 1.0 if order_ok else 0.0, "headline_hierarchy": hierarchy_score, "note": "Experimental diagnostics only; not an aesthetic quality score."}
 
 
 def render_svg(model: dict[str, Any]) -> str:
     m = reflow(model)
     c = m["canvas"]
-    out = [
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="{c["width"]}" height="{c["height"]}" viewBox="0 0 {c["width"]} {c["height"]}">',
-        '<rect width="100%" height="100%" fill="white"/>'
-    ]
+    out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{c["width"]}" height="{c["height"]}" viewBox="0 0 {c["width"]} {c["height"]}">', '<rect width="100%" height="100%" fill="white"/>']
     for o in m["objects"]:
         g = o["geometry"]
         if o["type"] == "image":
