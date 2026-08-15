@@ -45,8 +45,14 @@ def _wrap_text(text: str, width: float, font_size: float) -> list[str]:
 def layout_text_object(obj: dict[str, Any]) -> dict[str, Any]:
     if obj.get("type") != "text":
         return obj
+    # Some structural/search fixtures intentionally omit presentation details.
+    # Reflow must not crash simply because typography is not authored yet.
+    if not obj.get("typography") or not obj.get("geometry"):
+        return obj
     t, g = obj["typography"], obj["geometry"]
-    lines = _wrap_text(obj["content"], g["width"], t["font_size"])
+    if not t.get("font_size") or not g.get("width"):
+        return obj
+    lines = _wrap_text(obj.get("content", ""), g["width"], t["font_size"])
     line_px = t["font_size"] * t.get("line_height", 1.2)
     g["height"] = math.ceil(len(lines) * line_px)
     obj["_derived"] = {"lines": lines, "line_count": len(lines)}
@@ -62,6 +68,8 @@ def reflow(model: dict[str, Any]) -> dict[str, Any]:
     gap = 24
     prev_bottom = None
     for oid in ordered:
+        if oid not in objs or not objs[oid].get("geometry"):
+            continue
         o = objs[oid]
         g = o["geometry"]
         if prev_bottom is not None and g["y"] < prev_bottom + gap:
@@ -155,7 +163,9 @@ def constraint_report(model: dict[str, Any]) -> list[dict[str, Any]]:
     c = model["canvas"]
     w, h = c["width"], c["height"]
     for o in model["objects"]:
-        g = o["geometry"]
+        g = o.get("geometry")
+        if not g:
+            continue
         ok = not (g["x"] < 0 or g["y"] < 0 or g["x"] + g["width"] > w or g["y"] + g["height"] > h)
         report.append({"constraint": "inside-canvas", "object": o["id"], "hard": True, "satisfied": ok})
     return report
@@ -176,6 +186,8 @@ def evaluate(model: dict[str, Any]) -> dict[str, Any]:
     order_ok = True
     last_y = -float("inf")
     for oid in sequence:
+        if oid not in objs or not objs[oid].get("geometry"):
+            continue
         y = objs[oid]["geometry"]["y"]
         if y < last_y:
             order_ok = False
@@ -194,15 +206,17 @@ def render_svg(model: dict[str, Any]) -> str:
     c = m["canvas"]
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{c["width"]}" height="{c["height"]}" viewBox="0 0 {c["width"]} {c["height"]}">', '<rect width="100%" height="100%" fill="white"/>']
     for o in m["objects"]:
-        g = o["geometry"]
+        g = o.get("geometry")
+        if not g:
+            continue
         if o["type"] == "image":
             out.append(f'<rect x="{g["x"]}" y="{g["y"]}" width="{g["width"]}" height="{g["height"]}" fill="#ddd"/>')
             out.append(f'<text x="{g["x"] + 16}" y="{g["y"] + 32}" font-size="18">IMAGE: {o.get("asset", "")}</text>')
-        elif o["type"] == "text":
+        elif o["type"] == "text" and o.get("typography"):
             t = o["typography"]
-            lines = o.get("_derived", {}).get("lines") or _wrap_text(o["content"], g["width"], t["font_size"])
+            lines = o.get("_derived", {}).get("lines") or _wrap_text(o.get("content", ""), g["width"], t["font_size"])
             y = g["y"] + t["font_size"]
-            out.append(f'<text x="{g["x"]}" y="{y}" font-family="{t["font_family"]}" font-size="{t["font_size"]}" font-weight="{t["weight"]}">')
+            out.append(f'<text x="{g["x"]}" y="{y}" font-family="{t.get("font_family", "sans-serif")}" font-size="{t["font_size"]}" font-weight="{t.get("weight", 400)}">')
             for i, line in enumerate(lines):
                 dy = 0 if i == 0 else t["font_size"] * t.get("line_height", 1.2)
                 out.append(f'<tspan x="{g["x"]}" dy="{dy}">{_escape(line)}</tspan>')
