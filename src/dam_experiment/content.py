@@ -40,12 +40,6 @@ def _audience(text: str) -> tuple[list[str], list[dict[str, Any]]]:
 
 
 def build_content_model(text: str) -> dict[str, Any]:
-    """Extract factual content without inventing missing copy or assets.
-
-    Missing content is represented as a requirement, not silently authored.
-    Later specialist agents may propose values, but proposed and provided
-    content must remain distinguishable by provenance.
-    """
     items = []
     evidence = {}
     for role in ("headline", "event-date", "venue", "description"):
@@ -85,30 +79,56 @@ def build_content_model(text: str) -> dict[str, Any]:
     }
 
 
+def _missing_placeholder(role: str) -> str:
+    return f"[{role.upper()} REQUIRED]"
+
+
 def apply_content_model(fixture: dict[str, Any], content_model: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
-    """Materialize provided content into an existing structural fixture."""
+    """Materialize content while preventing fixture sample text from leaking.
+
+    Required-but-missing content replaces fixture sample values with explicit
+    placeholders. This prevents reference content from masquerading as user data.
+    """
     model = deepcopy(fixture)
     objects = {o["id"]: o for o in model.get("objects", [])}
     applied, missing = [], []
 
     for item in content_model.get("items", []):
         oid = item["id"]
-        if item.get("status") == "provided" and oid in objects:
-            objects[oid]["content"] = item["value"]
-            objects[oid]["content_provenance"] = item["provenance"]
-            applied.append({"object": oid, "property": "content"})
+        target = objects.get(oid)
+        if item.get("status") == "provided" and target:
+            target["content"] = item["value"]
+            target["content_status"] = "provided"
+            target["content_provenance"] = item["provenance"]
+            applied.append({"object": oid, "property": "content", "status": "provided"})
         elif item.get("status") == "required-but-missing":
             missing.append(oid)
+            if target:
+                target["content"] = _missing_placeholder(item["semantic_role"])
+                target["content_status"] = "required-but-missing"
+                target["content_provenance"] = {"source": "placeholder", "for": item["semantic_role"]}
+                applied.append({"object": oid, "property": "content", "status": "placeholder"})
 
     for asset in content_model.get("assets", []):
         oid = asset["id"]
         target = objects.get("hero") if oid == "primary-visual" else objects.get(oid)
         if asset.get("status") == "provided" and target:
             target["asset"] = asset["value"]
+            target["asset_status"] = "provided"
             target["asset_provenance"] = asset["provenance"]
-            applied.append({"object": target["id"], "property": "asset"})
+            applied.append({"object": target["id"], "property": "asset", "status": "provided"})
         elif asset.get("status") == "required-but-missing":
             missing.append(oid)
+            if target:
+                target["asset"] = None
+                target["asset_status"] = "required-but-missing"
+                target["asset_provenance"] = {"source": "placeholder", "for": "primary-visual"}
+                applied.append({"object": target["id"], "property": "asset", "status": "placeholder"})
 
     model["content_model"] = content_model
-    return model, {"applied": applied, "missing_required": missing}
+    return model, {
+        "applied": applied,
+        "missing_required": missing,
+        "complete": len(missing) == 0,
+        "policy": "fixture sample content is never used as a substitute for missing required user content",
+    }
