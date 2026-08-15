@@ -2,6 +2,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
+from .content import build_content_model
+
 
 @dataclass(frozen=True)
 class Rule:
@@ -66,16 +68,12 @@ def _infer_medium(text: str) -> tuple[str, dict[str, Any]]:
 
 
 def interpret_brief(text: str) -> dict[str, Any]:
-    """Interpret free-form direction into the current Creative Brief contract.
-
-    This deterministic interpreter is intentionally conservative. It records
-    matched evidence and leaves unsupported meaning as unresolved rather than
-    pretending to understand arbitrary natural language.
-    """
+    """Interpret free-form direction into the current Creative Brief contract."""
     intent, intent_evidence = _matches(text, INTENT_RULES)
     art, art_evidence = _matches(text, ART_RULES)
     content, content_evidence = _matches(text, CONTENT_RULES)
     medium, medium_evidence = _infer_medium(text)
+    content_model = build_content_model(text)
 
     lower = text.lower()
     constraints = []
@@ -100,16 +98,22 @@ def interpret_brief(text: str) -> dict[str, Any]:
         min(1.0, len(intent_evidence) / 2),
         min(1.0, len(art_evidence) / 3) if art_evidence else 0.25,
         min(1.0, len(content_evidence) / 2) if content_evidence else 0.25,
+        1.0 if content_model.get("audience") else 0.5,
     ]
 
+    missing = [i["semantic_role"] for i in content_model["items"] if i["status"] == "required-but-missing"]
+    missing += [a["semantic_role"] for a in content_model["assets"] if a["status"] == "required-but-missing"]
+
     return {
-        "brief_version": "0.1-experimental",
+        "brief_version": "0.2-experimental",
         "source_text": text,
         "medium": medium,
         "intent": list(dict.fromkeys(intent)),
+        "audience": content_model.get("audience", []),
         "art_direction_cues": list(dict.fromkeys(art)),
         "content_conditions": list(dict.fromkeys(content)),
         "constraints": constraints,
+        "content_model": content_model,
         "interpretation": {
             "evidence": {
                 "medium": medium_evidence,
@@ -117,14 +121,15 @@ def interpret_brief(text: str) -> dict[str, Any]:
                 "art_direction": art_evidence,
                 "content_conditions": content_evidence,
                 "constraints": constraint_evidence,
+                "audience": content_model.get("interpretation", {}).get("audience_evidence", []),
             },
             "confidence": round(sum(confidence_parts) / len(confidence_parts), 3),
             "recognized_terms": list(dict.fromkeys(recognized_terms)),
             "unresolved": [
-                "Audience extraction is not implemented yet.",
-                "Concrete copy/assets are not extracted by this interpreter.",
+                *[f"Required content is missing: {role}" for role in missing],
                 "Taste terms without an explicit rule remain in source_text only.",
+                "Missing copy/assets are not invented by the deterministic interpreter.",
             ],
-            "policy": "explicit evidence first; unsupported semantics remain unresolved; interpreter is replaceable",
+            "policy": "explicit evidence first; provided/proposed/missing content remain distinct; interpreter is replaceable",
         },
     }
