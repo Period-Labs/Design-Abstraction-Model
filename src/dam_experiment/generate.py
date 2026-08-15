@@ -11,7 +11,7 @@ from .knowledge import load_patterns, retrieve_patterns
 from .projection import project_pattern
 from .rendering import render_svg_layered
 from .repair import critic_guided_repair
-from .visual import build_visual_plan
+from .visual import build_visual_plan, critique_visual_plan
 
 
 def _pattern_map(patterns: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
@@ -42,12 +42,7 @@ def _apply_brief_constraints(brief: dict[str, Any], fixture: dict[str, Any]) -> 
 
 
 def generate_from_brief(brief: dict[str, Any], fixture: dict[str, Any], patterns: list[dict[str, Any]], *, top_k: int = 3, repair: bool = True) -> dict[str, Any]:
-    """Run the experimental end-to-end DAM generation pipeline.
-
-    Pipeline:
-      brief -> content materialization -> constraints -> pattern retrieval ->
-      visual asset planning -> composition projection -> critique -> repair -> SVG
-    """
+    """Run the experimental end-to-end DAM generation pipeline."""
     content_model = brief.get("content_model", {})
     content_fixture, content_trace = apply_content_model(fixture, content_model)
     constrained_fixture = _apply_brief_constraints(brief, content_fixture)
@@ -58,6 +53,7 @@ def generate_from_brief(brief: dict[str, Any], fixture: dict[str, Any], patterns
     for rank, match in enumerate(ranked, start=1):
         pattern = patterns_by_id[match["pattern_id"]]
         visual_plan = build_visual_plan(brief, content_model, pattern["id"])
+        visual_critique = critique_visual_plan(visual_plan)
         projected, projection_trace = project_pattern(constrained_fixture, pattern["id"])
         projected["visual_plan"] = visual_plan
         initial_critique = critique_pattern(pattern, projected)
@@ -75,6 +71,7 @@ def generate_from_brief(brief: dict[str, Any], fixture: dict[str, Any], patterns
             "rank": rank,
             "pattern": match,
             "visual_plan": visual_plan,
+            "visual_critique": visual_critique,
             "projection": projection_trace,
             "initial_critique": initial_critique,
             "repair": repair_result,
@@ -90,7 +87,7 @@ def generate_from_brief(brief: dict[str, Any], fixture: dict[str, Any], patterns
         "candidates": candidates,
         "policy": {
             "content": "provided content is materialized with provenance; missing factual content is not invented",
-            "visual": "asset need is described provider-independently; composition-dependent requirements are attached per candidate",
+            "visual": "asset need is described provider-independently; missing assets and evidence-dependent visual checks remain explicit",
             "retrieval": "contextual-fit ranking only",
             "constraints": "deterministic preservation becomes hard DAM constraints; perceptual requirements remain critic obligations",
             "critique": "pattern-specific diagnostics",
@@ -116,11 +113,12 @@ def write_generation(result: dict[str, Any], output_dir: str | Path) -> dict[str
         filename = f'{c["rank"]}-{pid}.svg'
         visual_filename = f'{c["rank"]}-{pid}-visual-plan.json'
         (out / filename).write_text(c["svg"], encoding="utf-8")
-        (out / visual_filename).write_text(json.dumps(c["visual_plan"], ensure_ascii=False, indent=2), encoding="utf-8")
+        (out / visual_filename).write_text(json.dumps({"plan": c["visual_plan"], "critique": c["visual_critique"]}, ensure_ascii=False, indent=2), encoding="utf-8")
         summary["candidates"].append({
             "rank": c["rank"],
             "pattern": c["pattern"],
             "visual_plan": c["visual_plan"],
+            "visual_critique": c["visual_critique"],
             "visual_plan_file": visual_filename,
             "projection": c["projection"],
             "initial_critique": c["initial_critique"],
