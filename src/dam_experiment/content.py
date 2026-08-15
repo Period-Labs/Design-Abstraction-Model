@@ -84,11 +84,6 @@ def _missing_placeholder(role: str) -> str:
 
 
 def apply_content_model(fixture: dict[str, Any], content_model: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
-    """Materialize content while preventing fixture sample text from leaking.
-
-    Required-but-missing content replaces fixture sample values with explicit
-    placeholders. This prevents reference content from masquerading as user data.
-    """
     model = deepcopy(fixture)
     objects = {o["id"]: o for o in model.get("objects", [])}
     applied, missing = [], []
@@ -96,12 +91,13 @@ def apply_content_model(fixture: dict[str, Any], content_model: dict[str, Any]) 
     for item in content_model.get("items", []):
         oid = item["id"]
         target = objects.get(oid)
-        if item.get("status") == "provided" and target:
+        status = item.get("status")
+        if status in {"provided", "proposed"} and target:
             target["content"] = item["value"]
-            target["content_status"] = "provided"
+            target["content_status"] = status
             target["content_provenance"] = item["provenance"]
-            applied.append({"object": oid, "property": "content", "status": "provided"})
-        elif item.get("status") == "required-but-missing":
+            applied.append({"object": oid, "property": "content", "status": status})
+        elif status == "required-but-missing":
             missing.append(oid)
             if target:
                 target["content"] = _missing_placeholder(item["semantic_role"])
@@ -112,12 +108,13 @@ def apply_content_model(fixture: dict[str, Any], content_model: dict[str, Any]) 
     for asset in content_model.get("assets", []):
         oid = asset["id"]
         target = objects.get("hero") if oid == "primary-visual" else objects.get(oid)
-        if asset.get("status") == "provided" and target:
+        status = asset.get("status")
+        if status in {"provided", "proposed"} and target:
             target["asset"] = asset["value"]
-            target["asset_status"] = "provided"
+            target["asset_status"] = status
             target["asset_provenance"] = asset["provenance"]
-            applied.append({"object": target["id"], "property": "asset", "status": "provided"})
-        elif asset.get("status") == "required-but-missing":
+            applied.append({"object": target["id"], "property": "asset", "status": status})
+        elif status == "required-but-missing":
             missing.append(oid)
             if target:
                 target["asset"] = None
