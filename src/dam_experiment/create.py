@@ -1,0 +1,29 @@
+from __future__ import annotations
+import json
+from pathlib import Path
+from typing import Any
+
+from .brief import interpret_brief
+from .engine import load_model
+from .generate import generate_from_brief, write_generation
+from .knowledge import load_patterns
+
+
+def create_from_text(
+    text: str,
+    fixture_path: str | Path,
+    patterns_dir: str | Path,
+    output_dir: str | Path,
+    *,
+    top_k: int = 3,
+    repair: bool = True,
+) -> dict[str, Any]:
+    """Natural-language entrypoint for the experimental DAM generator."""
+    brief = interpret_brief(text)
+    fixture = load_model(fixture_path)
+    patterns = load_patterns(patterns_dir)
+    result = generate_from_brief(brief, fixture, patterns, top_k=top_k, repair=repair)
+    summary = write_generation(result, output_dir)
+    out = Path(output_dir)
+    (out / "brief.json").write_text(json.dumps(brief, ensure_ascii=False, indent=2), encoding="utf-8")
+    return summary
