@@ -68,26 +68,65 @@ def build_visual_plan(brief: dict[str, Any], content_model: dict[str, Any], patt
     }
 
 
-def critique_visual_plan(visual_plan: dict[str, Any]) -> dict[str, Any]:
-    """Report blockers and unresolved evidence without inventing visual facts."""
+def critique_visual_plan(visual_plan: dict[str, Any], evidence: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Report blockers, measured visual evidence, and true unknowns separately."""
     asset_brief = visual_plan.get("asset_brief", {})
     binding = visual_plan.get("binding", {})
     pattern_req = visual_plan.get("pattern_requirements", {})
-    blockers = []
-    unknowns = []
+    blockers: list[dict[str, Any]] = []
+    unknowns: list[dict[str, Any]] = []
+    observations: list[dict[str, Any]] = []
+    risks: list[dict[str, Any]] = []
 
     if asset_brief.get("status") == "required" and binding.get("status") == "unbound":
         blockers.append({"type": "asset-required", "slot": asset_brief.get("slot"), "resolution": "bind user asset, stock result, or generated asset"})
 
-    if binding.get("status") != "unbound":
-        for axis in pattern_req.get("evaluation_needed", []):
+    requested_axes = pattern_req.get("evaluation_needed", [])
+    if binding.get("status") == "unbound":
+        unknowns.append({"type": "asset-suitability", "status": "cannot-evaluate-before-binding"})
+    elif not evidence:
+        for axis in requested_axes:
             unknowns.append({"type": axis, "status": "requires-asset-evaluation"})
     else:
-        unknowns.append({"type": "asset-suitability", "status": "cannot-evaluate-before-binding"})
+        crop = evidence.get("crop", {})
+        if "crop-suitability" in requested_axes:
+            retained = crop.get("retained_fraction")
+            if retained is None:
+                unknowns.append({"type": "crop-suitability", "status": "target-aspect-ratio-not-provided"})
+            else:
+                observations.append({"type": "crop-suitability", "retained_fraction": retained, "crop_required_fraction": crop.get("crop_required_fraction")})
+                if retained < 0.65:
+                    risks.append({"type": "crop-suitability", "status": "risk", "reason": "more than 35% of one source dimension is discarded by aspect-ratio crop", "retained_fraction": retained})
+
+        if "overlay-legibility" in requested_axes:
+            regions = evidence.get("overlay_regions", [])
+            if not regions:
+                unknowns.append({"type": "overlay-legibility", "status": "overlay-region-not-analyzed"})
+            for region in regions:
+                best_contrast = max(float(region.get("white_text_contrast", 0)), float(region.get("black_text_contrast", 0)))
+                observations.append({
+                    "type": "overlay-legibility",
+                    "region": region.get("id"),
+                    "best_contrast_ratio": round(best_contrast, 3),
+                    "recommended_text_tone": region.get("recommended_text_tone"),
+                    "negative_space_score": region.get("negative_space_score"),
+                })
+                if best_contrast < 4.5:
+                    risks.append({"type": "overlay-legibility", "status": "risk", "region": region.get("id"), "reason": "regional mean contrast is below the current 4.5 diagnostic threshold"})
+                if float(region.get("negative_space_score", 0)) < 0.45:
+                    risks.append({"type": "overlay-complexity", "status": "risk", "region": region.get("id"), "reason": "text region has high local luminance variation/edge energy"})
+
+        # These require semantic/subject or composition understanding beyond v0.1 pixels.
+        for axis in requested_axes:
+            if axis in {"subject-occlusion", "visual-focus", "visual-balance-with-text-column"}:
+                unknowns.append({"type": axis, "status": "requires-semantic-or-composition-analysis"})
 
     return {
         "ready_for_visual_validation": not blockers,
         "blockers": blockers,
+        "observations": observations,
+        "risks": risks,
         "unknowns": unknowns,
-        "policy": "missing assets block asset-dependent validation; bound assets still require evidence-specific evaluation",
+        "evidence_version": evidence.get("analyzer_version") if evidence else None,
+        "policy": "measured pixel evidence may resolve pixel questions; semantic questions remain explicitly unknown",
     }
