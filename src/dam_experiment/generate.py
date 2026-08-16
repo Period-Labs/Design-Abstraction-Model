@@ -12,6 +12,7 @@ from .projection import project_pattern
 from .rendering import render_svg_layered
 from .repair import critic_guided_repair
 from .semantic_visual import evaluate_semantic_overlay, load_semantic_evidence
+from .text_placement import recommend_text_placement
 from .visual import build_image_analysis_request, build_visual_plan, critique_visual_plan
 
 
@@ -70,7 +71,7 @@ def _analyze_bound_asset(visual_plan: dict[str, Any], projected: dict[str, Any],
         return {"status": "analyzed", "path": str(path), "request": request, "evidence": evidence}
     except RuntimeError as exc:
         return {"status": "dependency-unavailable", "path": str(path), "error": str(exc), "request": request, "evidence": None}
-    except Exception as exc:  # evidence failure must not destroy the whole candidate set
+    except Exception as exc:
         return {"status": "analysis-failed", "path": str(path), "error": f"{type(exc).__name__}: {exc}", "request": request, "evidence": None}
 
 
@@ -78,7 +79,6 @@ def _merge_semantic_critique(visual_critique: dict[str, Any], semantic_analysis:
     merged = deepcopy(visual_critique)
     if not semantic_analysis:
         return merged
-
     resolved = set(semantic_analysis.get("resolved_axes", []))
     if resolved:
         merged["unknowns"] = [u for u in merged.get("unknowns", []) if u.get("type") not in resolved]
@@ -100,7 +100,6 @@ def generate_from_brief(
     asset_root: str | Path | None = None,
     semantic_evidence: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Run the experimental end-to-end DAM generation pipeline."""
     content_model = brief.get("content_model", {})
     content_fixture, content_trace = apply_content_model(fixture, content_model)
     constrained_fixture = _apply_brief_constraints(brief, content_fixture)
@@ -129,18 +128,17 @@ def generate_from_brief(
         semantic_analysis = None
         if semantic_evidence is not None:
             try:
-                semantic_analysis = evaluate_semantic_overlay(
-                    semantic_evidence,
-                    analysis_request.get("overlay_regions", []),
-                )
+                semantic_analysis = evaluate_semantic_overlay(semantic_evidence, analysis_request.get("overlay_regions", []))
                 visual_critique = _merge_semantic_critique(visual_critique, semantic_analysis)
             except Exception as exc:
                 semantic_analysis = {"status": "analysis-failed", "error": f"{type(exc).__name__}: {exc}"}
-                visual_critique.setdefault("unknowns", []).append({
-                    "type": "semantic-evidence",
-                    "status": "analysis-failed",
-                    "detail": semantic_analysis["error"],
-                })
+                visual_critique.setdefault("unknowns", []).append({"type": "semantic-evidence", "status": "analysis-failed", "detail": semantic_analysis["error"]})
+
+        placement_candidates = None
+        pixel_evidence = visual_analysis.get("evidence")
+        semantic_for_placement = semantic_analysis if semantic_analysis and "safe_regions" in semantic_analysis else None
+        if pixel_evidence or semantic_for_placement:
+            placement_candidates = recommend_text_placement(pixel_evidence, semantic_for_placement)
 
         initial_critique = critique_pattern(pattern, projected)
         repair_result = None
@@ -158,6 +156,7 @@ def generate_from_brief(
             "visual_plan": visual_plan,
             "visual_analysis": visual_analysis,
             "semantic_analysis": semantic_analysis,
+            "text_placement_candidates": placement_candidates,
             "visual_critique": visual_critique,
             "projection": projection_trace,
             "initial_critique": initial_critique,
@@ -174,7 +173,7 @@ def generate_from_brief(
         "candidates": candidates,
         "policy": {
             "content": "provided content is materialized with provenance; missing factual content is not invented",
-            "visual": "pixel and semantic evidence resolve only the questions their evidence supports; provider provenance is retained",
+            "visual": "pixel and semantic evidence resolve only supported questions; text-placement utility retains its evidence axes",
             "retrieval": "contextual-fit ranking only",
             "constraints": "deterministic preservation becomes hard DAM constraints; perceptual requirements remain critic obligations",
             "critique": "pattern-specific diagnostics",
@@ -187,40 +186,17 @@ def generate_from_brief(
 def write_generation(result: dict[str, Any], output_dir: str | Path) -> dict[str, Any]:
     out = Path(output_dir)
     out.mkdir(parents=True, exist_ok=True)
-    summary = {
-        "brief": result["brief"],
-        "content_projection": result.get("content_projection", {}),
-        "constraint_projection": result.get("constraint_projection", {}),
-        "policy": result["policy"],
-        "candidates": [],
-    }
+    summary = {"brief": result["brief"], "content_projection": result.get("content_projection", {}), "constraint_projection": result.get("constraint_projection", {}), "policy": result["policy"], "candidates": []}
 
     for c in result["candidates"]:
         pid = c["pattern"]["pattern_id"]
         filename = f'{c["rank"]}-{pid}.svg'
         visual_filename = f'{c["rank"]}-{pid}-visual-plan.json'
         (out / filename).write_text(c["svg"], encoding="utf-8")
-        visual_payload = {
-            "plan": c["visual_plan"],
-            "analysis": c.get("visual_analysis"),
-            "semantic_analysis": c.get("semantic_analysis"),
-            "critique": c["visual_critique"],
-        }
+        visual_payload = {"plan": c["visual_plan"], "analysis": c.get("visual_analysis"), "semantic_analysis": c.get("semantic_analysis"), "text_placement_candidates": c.get("text_placement_candidates"), "critique": c["visual_critique"]}
         (out / visual_filename).write_text(json.dumps(visual_payload, ensure_ascii=False, indent=2), encoding="utf-8")
         summary["candidates"].append({
-            "rank": c["rank"],
-            "pattern": c["pattern"],
-            "visual_plan": c["visual_plan"],
-            "visual_analysis": c.get("visual_analysis"),
-            "semantic_analysis": c.get("semantic_analysis"),
-            "visual_critique": c["visual_critique"],
-            "visual_plan_file": visual_filename,
-            "projection": c["projection"],
-            "initial_critique": c["initial_critique"],
-            "repairs": c["repair"]["repairs"] if c["repair"] else [],
-            "unresolved_unknowns": c["repair"]["unresolved_unknowns"] if c["repair"] else [],
-            "final_critique": c["final_critique"],
-            "file": filename,
+            "rank": c["rank"], "pattern": c["pattern"], "visual_plan": c["visual_plan"], "visual_analysis": c.get("visual_analysis"), "semantic_analysis": c.get("semantic_analysis"), "text_placement_candidates": c.get("text_placement_candidates"), "visual_critique": c["visual_critique"], "visual_plan_file": visual_filename, "projection": c["projection"], "initial_critique": c["initial_critique"], "repairs": c["repair"]["repairs"] if c["repair"] else [], "unresolved_unknowns": c["repair"]["unresolved_unknowns"] if c["repair"] else [], "final_critique": c["final_critique"], "file": filename,
         })
 
     (out / "result.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -243,9 +219,5 @@ def generate_from_files(
     fixture = load_model(fixture_path)
     patterns = load_patterns(patterns_dir)
     semantic_evidence = load_semantic_evidence(semantic_evidence_path) if semantic_evidence_path else None
-    result = generate_from_brief(
-        brief, fixture, patterns, top_k=top_k, repair=repair,
-        analyze_assets=analyze_assets, asset_root=asset_root,
-        semantic_evidence=semantic_evidence,
-    )
+    result = generate_from_brief(brief, fixture, patterns, top_k=top_k, repair=repair, analyze_assets=analyze_assets, asset_root=asset_root, semantic_evidence=semantic_evidence)
     return write_generation(result, output_dir)
