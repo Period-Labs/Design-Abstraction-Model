@@ -11,12 +11,14 @@ sys.path.insert(0, str(ROOT / "src"))
 from dam_experiment.brief import interpret_brief
 from dam_experiment.create import create_from_text
 from dam_experiment.generate import generate_from_files
+from dam_experiment.semantic_visual import evaluate_semantic_overlay, load_semantic_evidence
 from dam_experiment.visual_analyzer import analyze_image
 
 
 def _add_asset_analysis_args(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--analyze-assets", action="store_true", help="Analyze bound local image assets with the optional Pillow visual analyzer")
     parser.add_argument("--asset-root", help="Base directory used to resolve relative asset paths")
+    parser.add_argument("--semantic-evidence", help="Provider-neutral semantic evidence JSON for the primary visual")
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -51,6 +53,11 @@ def build_parser() -> argparse.ArgumentParser:
     a.add_argument("--target-aspect-ratio", type=float)
     a.add_argument("--overlay-region", action="append", default=[], help="id,x,y,width,height in normalized 0..1 coordinates; repeatable")
     a.add_argument("--output", help="Write evidence JSON to this path")
+
+    s = sub.add_parser("analyze-semantic", help="Evaluate semantic evidence against proposed overlay regions")
+    s.add_argument("evidence", help="Semantic evidence JSON")
+    s.add_argument("--overlay-region", action="append", default=[], help="id,x,y,width,height in normalized 0..1 coordinates; repeatable")
+    s.add_argument("--output", help="Write semantic analysis JSON to this path")
     return p
 
 
@@ -82,6 +89,7 @@ def _print_generation_summary(result: dict, output: str) -> None:
                 "retrieval_score": c["pattern"]["retrieval_score"],
                 "file": c["file"],
                 "visual_analysis_status": (c.get("visual_analysis") or {}).get("status"),
+                "semantic_analysis_status": (c.get("semantic_analysis") or {}).get("status", "evaluated" if c.get("semantic_analysis") else None),
                 "visual_risks": (c.get("visual_critique") or {}).get("risks", []),
                 "unresolved_unknowns": c["unresolved_unknowns"],
             }
@@ -90,16 +98,20 @@ def _print_generation_summary(result: dict, output: str) -> None:
     }, ensure_ascii=False, indent=2))
 
 
+def _write_or_print(result: dict, output: str | None) -> None:
+    payload = json.dumps(result, ensure_ascii=False, indent=2)
+    if output:
+        out = Path(output)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(payload + "\n", encoding="utf-8")
+    print(payload)
+
+
 def main(argv=None) -> int:
     args = build_parser().parse_args(argv)
     if args.command == "brief":
         result = interpret_brief(_brief_input(args.input))
-        payload = json.dumps(result, ensure_ascii=False, indent=2)
-        if args.output:
-            out = Path(args.output)
-            out.parent.mkdir(parents=True, exist_ok=True)
-            out.write_text(payload + "\n", encoding="utf-8")
-        print(payload)
+        _write_or_print(result, args.output)
         return 0
 
     if args.command == "create":
@@ -108,6 +120,7 @@ def main(argv=None) -> int:
             top_k=args.top_k, repair=not args.no_repair,
             propose_content=args.propose_content,
             analyze_assets=args.analyze_assets, asset_root=args.asset_root,
+            semantic_evidence_path=args.semantic_evidence,
         )
         _print_generation_summary(result, args.output)
         return 0
@@ -117,6 +130,7 @@ def main(argv=None) -> int:
             args.brief, args.fixture, args.patterns, args.output,
             top_k=args.top_k, repair=not args.no_repair,
             analyze_assets=args.analyze_assets, asset_root=args.asset_root,
+            semantic_evidence_path=args.semantic_evidence,
         )
         _print_generation_summary(result, args.output)
         return 0
@@ -127,12 +141,15 @@ def main(argv=None) -> int:
             overlay_regions=_overlay_regions(args.overlay_region),
             target_aspect_ratio=args.target_aspect_ratio,
         )
-        payload = json.dumps(result, ensure_ascii=False, indent=2)
-        if args.output:
-            out = Path(args.output)
-            out.parent.mkdir(parents=True, exist_ok=True)
-            out.write_text(payload + "\n", encoding="utf-8")
-        print(payload)
+        _write_or_print(result, args.output)
+        return 0
+
+    if args.command == "analyze-semantic":
+        result = evaluate_semantic_overlay(
+            load_semantic_evidence(args.evidence),
+            _overlay_regions(args.overlay_region),
+        )
+        _write_or_print(result, args.output)
         return 0
     return 2
 
