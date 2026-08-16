@@ -24,24 +24,24 @@ def image_caption_struct():
     }
 
 
-def commerce_fixture():
+def logo_fixture():
     return {
         "canvas": {"width": 794, "height": 1123},
         "objects": [
-            {"id": "price", "type": "text", "semantic_role": "price", "content": "¥3,980", "geometry": {"x": 90, "y": 700, "width": 210, "height": 70}, "typography": {"font_size": 48, "weight": 700}, "visual_prominence": 0.9},
-            {"id": "cta", "type": "shape-text", "semantic_role": "call-to-action", "content": "購入する", "geometry": {"x": 90, "y": 792, "width": 280, "height": 72}, "visual_prominence": 0.82},
-            {"id": "legal", "type": "text", "semantic_role": "legal", "content": "税込・送料別", "geometry": {"x": 90, "y": 900, "width": 280, "height": 30}, "typography": {"font_size": 15, "weight": 400}},
+            {"id": "mark", "type": "vector", "semantic_role": "brand-mark", "asset": "mark.svg", "geometry": {"x": 90, "y": 120, "width": 72, "height": 72}},
+            {"id": "wordmark", "type": "text", "semantic_role": "wordmark", "content": "PERIOD", "geometry": {"x": 182, "y": 134, "width": 230, "height": 44}, "typography": {"font_size": 34, "weight": 700}},
+            {"id": "tagline", "type": "text", "semantic_role": "tagline", "content": "Design systems for creative work", "geometry": {"x": 90, "y": 230, "width": 420, "height": 32}, "typography": {"font_size": 16, "weight": 400}},
         ],
     }
 
 
-def price_cta_struct():
+def logo_lockup_struct():
     return {
-        "id": "price-cta",
+        "id": "logo-lockup",
         "kind": "struct",
-        "members": ["price", "cta"],
-        "anchor": "price",
-        "preserved_relations": ["relative-position", "member-size", "cta-follows-price", "action-hierarchy"],
+        "members": ["mark", "wordmark"],
+        "anchor": "mark",
+        "preserved_relations": ["relative-position", "member-size", "brand-lockup"],
     }
 
 
@@ -79,15 +79,16 @@ def test_struct_validator_detects_broken_caption_relation():
     assert any(f["type"] == "relative-position" for f in report["failures"])
 
 
-def test_price_cta_struct_preserves_action_block_relationships():
-    model = commerce_fixture()
+def test_logo_lockup_struct_preserves_brand_relationships():
+    model = logo_fixture()
     original = deepcopy(model)
-    captured = capture_struct(model, price_cta_struct())
-    revised, trace = move_struct(model, captured, anchor_x=390, anchor_y=620)
+    captured = capture_struct(model, logo_lockup_struct())
+    revised, trace = move_struct(model, captured, anchor_x=390, anchor_y=300)
     assert trace["status"] == "applied"
     assert validate_struct_preservation(model, revised, captured)["satisfied"] is True
     by_id = {o["id"]: o for o in revised["objects"]}
-    assert by_id["cta"]["geometry"]["y"] - by_id["price"]["geometry"]["y"] == 92
-    assert by_id["price"]["content"] == "¥3,980"
-    assert by_id["cta"]["content"] == "購入する"
-    assert by_id["legal"] == original["objects"][2]
+    assert by_id["wordmark"]["geometry"]["x"] - by_id["mark"]["geometry"]["x"] == 92
+    assert by_id["wordmark"]["geometry"]["y"] - by_id["mark"]["geometry"]["y"] == 14
+    assert by_id["mark"]["asset"] == "mark.svg"
+    assert by_id["wordmark"]["content"] == "PERIOD"
+    assert by_id["tagline"] == original["objects"][2]
