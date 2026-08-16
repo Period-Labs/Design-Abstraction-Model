@@ -7,6 +7,51 @@ def _objects(model: dict[str, Any]) -> dict[str, dict[str, Any]]:
     return {o["id"]: o for o in model.get("objects", []) if o.get("id")}
 
 
+def _relation_refs(relation: dict[str, Any]) -> set[str]:
+    """Extract object references from currently supported relation shapes."""
+    refs: set[str] = set()
+    for key in ("anchor", "target", "above", "below"):
+        value = relation.get(key)
+        if isinstance(value, str):
+            refs.add(value)
+    for value in relation.get("items", []) if isinstance(relation.get("items", []), list) else []:
+        if isinstance(value, str):
+            refs.add(value)
+    return refs
+
+
+def classify_struct_relations(model: dict[str, Any], struct: dict[str, Any]) -> dict[str, Any]:
+    """Partition relations by whether they are internal, external, or unrelated.
+
+    Internal: every referenced object is a Struct member.
+    External: at least one member and at least one non-member are referenced.
+    Unrelated: no Struct member is referenced.
+    """
+    members = set(struct.get("members", []))
+    internal = []
+    external = []
+    unrelated = []
+    unresolved = []
+    for relation in model.get("relations", []):
+        refs = _relation_refs(relation)
+        if not refs:
+            unresolved.append(relation)
+        elif refs <= members:
+            internal.append(relation)
+        elif refs & members:
+            external.append(relation)
+        else:
+            unrelated.append(relation)
+    return {
+        "struct": struct.get("id"),
+        "internal": deepcopy(internal),
+        "external": deepcopy(external),
+        "unrelated": deepcopy(unrelated),
+        "unresolved": deepcopy(unresolved),
+        "policy": "internal relations are preserved by Struct transforms; external relations must be re-evaluated after the Struct moves",
+    }
+
+
 def capture_struct(model: dict[str, Any], struct: dict[str, Any]) -> dict[str, Any]:
     """Capture the internal geometric relations of an experimental Struct.
 
@@ -40,6 +85,7 @@ def capture_struct(model: dict[str, Any], struct: dict[str, Any]) -> dict[str, A
         "members": members,
         "captured_geometry": captured,
         "preserved_relations": struct.get("preserved_relations", ["relative-position", "member-size"]),
+        "relation_boundary": classify_struct_relations(model, struct),
     }
 
 
@@ -71,6 +117,8 @@ def move_struct(model: dict[str, Any], captured: dict[str, Any], *, anchor_x: fl
         "anchor": captured.get("anchor"),
         "before": before,
         "after": after,
+        "internal_relations_preserved": captured.get("relation_boundary", {}).get("internal", []),
+        "external_relations_require_review": captured.get("relation_boundary", {}).get("external", []),
     }
 
 
