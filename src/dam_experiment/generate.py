@@ -11,6 +11,7 @@ from .knowledge import load_patterns, retrieve_patterns
 from .projection import project_pattern
 from .rendering import render_svg_layered
 from .repair import critic_guided_repair
+from .semantic_visual import evaluate_semantic_overlay, load_semantic_evidence
 from .visual import build_image_analysis_request, build_visual_plan, critique_visual_plan
 
 
@@ -73,6 +74,21 @@ def _analyze_bound_asset(visual_plan: dict[str, Any], projected: dict[str, Any],
         return {"status": "analysis-failed", "path": str(path), "error": f"{type(exc).__name__}: {exc}", "request": request, "evidence": None}
 
 
+def _merge_semantic_critique(visual_critique: dict[str, Any], semantic_analysis: dict[str, Any] | None) -> dict[str, Any]:
+    merged = deepcopy(visual_critique)
+    if not semantic_analysis:
+        return merged
+
+    resolved = set(semantic_analysis.get("resolved_axes", []))
+    if resolved:
+        merged["unknowns"] = [u for u in merged.get("unknowns", []) if u.get("type") not in resolved]
+    merged.setdefault("observations", []).extend(semantic_analysis.get("observations", []))
+    merged.setdefault("risks", []).extend(semantic_analysis.get("risks", []))
+    merged["semantic_safe_regions"] = semantic_analysis.get("safe_regions")
+    merged["semantic_provider"] = semantic_analysis.get("provider")
+    return merged
+
+
 def generate_from_brief(
     brief: dict[str, Any],
     fixture: dict[str, Any],
@@ -82,6 +98,7 @@ def generate_from_brief(
     repair: bool = True,
     analyze_assets: bool = False,
     asset_root: str | Path | None = None,
+    semantic_evidence: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Run the experimental end-to-end DAM generation pipeline."""
     content_model = brief.get("content_model", {})
@@ -96,6 +113,7 @@ def generate_from_brief(
         visual_plan = build_visual_plan(brief, content_model, pattern["id"])
         projected, projection_trace = project_pattern(constrained_fixture, pattern["id"])
         projected["visual_plan"] = visual_plan
+        analysis_request = build_image_analysis_request(projected)
 
         visual_analysis = {"status": "not-requested", "evidence": None}
         if analyze_assets:
@@ -107,6 +125,22 @@ def generate_from_brief(
                 "status": visual_analysis.get("status"),
                 "detail": visual_analysis.get("error") or visual_analysis.get("path"),
             })
+
+        semantic_analysis = None
+        if semantic_evidence is not None:
+            try:
+                semantic_analysis = evaluate_semantic_overlay(
+                    semantic_evidence,
+                    analysis_request.get("overlay_regions", []),
+                )
+                visual_critique = _merge_semantic_critique(visual_critique, semantic_analysis)
+            except Exception as exc:
+                semantic_analysis = {"status": "analysis-failed", "error": f"{type(exc).__name__}: {exc}"}
+                visual_critique.setdefault("unknowns", []).append({
+                    "type": "semantic-evidence",
+                    "status": "analysis-failed",
+                    "detail": semantic_analysis["error"],
+                })
 
         initial_critique = critique_pattern(pattern, projected)
         repair_result = None
@@ -123,6 +157,7 @@ def generate_from_brief(
             "pattern": match,
             "visual_plan": visual_plan,
             "visual_analysis": visual_analysis,
+            "semantic_analysis": semantic_analysis,
             "visual_critique": visual_critique,
             "projection": projection_trace,
             "initial_critique": initial_critique,
@@ -139,7 +174,7 @@ def generate_from_brief(
         "candidates": candidates,
         "policy": {
             "content": "provided content is materialized with provenance; missing factual content is not invented",
-            "visual": "asset need is provider-independent; optional pixel evidence resolves only measurable visual questions",
+            "visual": "pixel and semantic evidence resolve only the questions their evidence supports; provider provenance is retained",
             "retrieval": "contextual-fit ranking only",
             "constraints": "deterministic preservation becomes hard DAM constraints; perceptual requirements remain critic obligations",
             "critique": "pattern-specific diagnostics",
@@ -168,6 +203,7 @@ def write_generation(result: dict[str, Any], output_dir: str | Path) -> dict[str
         visual_payload = {
             "plan": c["visual_plan"],
             "analysis": c.get("visual_analysis"),
+            "semantic_analysis": c.get("semantic_analysis"),
             "critique": c["visual_critique"],
         }
         (out / visual_filename).write_text(json.dumps(visual_payload, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -176,6 +212,7 @@ def write_generation(result: dict[str, Any], output_dir: str | Path) -> dict[str
             "pattern": c["pattern"],
             "visual_plan": c["visual_plan"],
             "visual_analysis": c.get("visual_analysis"),
+            "semantic_analysis": c.get("semantic_analysis"),
             "visual_critique": c["visual_critique"],
             "visual_plan_file": visual_filename,
             "projection": c["projection"],
@@ -200,12 +237,15 @@ def generate_from_files(
     repair: bool = True,
     analyze_assets: bool = False,
     asset_root: str | Path | None = None,
+    semantic_evidence_path: str | Path | None = None,
 ) -> dict[str, Any]:
     brief = json.loads(Path(brief_path).read_text(encoding="utf-8"))
     fixture = load_model(fixture_path)
     patterns = load_patterns(patterns_dir)
+    semantic_evidence = load_semantic_evidence(semantic_evidence_path) if semantic_evidence_path else None
     result = generate_from_brief(
         brief, fixture, patterns, top_k=top_k, repair=repair,
         analyze_assets=analyze_assets, asset_root=asset_root,
+        semantic_evidence=semantic_evidence,
     )
     return write_generation(result, output_dir)
