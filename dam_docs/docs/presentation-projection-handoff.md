@@ -25,12 +25,15 @@ A Presentation Projection may provide:
 - project / Proposal identity and revision;
 - ordered communication pages or units;
 - stable content-block identities;
+- Proposal Claim identity when the Proposal has claim-level structure;
 - semantic roles such as context, problem, proposal, metric, value, scope, and conclusion;
 - text or structured values;
 - communication priority/emphasis hints;
 - source trace references;
 - Commercial run identity and current values;
 - freshness information.
+
+A Claim-level block is an independently meaningful communication assertion or proposed measure. DAM may group, split visually, emphasize, compare, or sequence such blocks, but should preserve their semantic identity/provenance when possible.
 
 These inputs describe communication meaning and priority, not visual implementation.
 
@@ -53,6 +56,7 @@ The producer MUST NOT choose those structures on DAM's behalf.
 DAM also owns decisions such as:
 
 - visual hierarchy;
+- grouping of Claim blocks;
 - layout and geometry;
 - typography;
 - spacing;
@@ -76,16 +80,16 @@ The BMI Presentation Projection is not:
 
 A DAM consumer should be able to transform the same semantic Projection into multiple visually different but semantically equivalent artifacts without requiring BMI/WRI to change its Proposal state.
 
-Conversely, a material Proposal or Commercial revision should cause BMI/WRI to produce a new Projection revision before DAM treats a downstream artifact as current.
+Conversely, a material Proposal, Proposal Claim, or Commercial revision should cause BMI/WRI to produce a new Projection revision before DAM treats a downstream artifact as current.
 
 ## First reference case
 
 The first contract acceptance case is the Aoi Buyou Golden Reference Fixture in Business Model Insight.
 
-Its three-page Projection contains communication blocks for:
+Its three-page Projection contains Claim-level communication blocks for:
 
-1. current state / objective;
-2. proposed sales-management and Web flow;
-3. value, scope, Commercial metrics, and conclusion.
+1. current state / objective and preservation of teacher-led sales;
+2. online reserved-seat sales, unified sales management, teacher sales performance, and SNS/Web purchase flow;
+3. 40-year asset value, scope, Commercial metrics, Revenue Share scenario, and conclusion.
 
 The Projection deliberately contains no `Field`, `Struct`, `Prime`, `Affix`, `Stack`, or `Ornament` instructions. Selecting those is a DAM concern.
