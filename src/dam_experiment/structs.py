@@ -21,12 +21,7 @@ def _relation_refs(relation: dict[str, Any]) -> set[str]:
 
 
 def classify_struct_relations(model: dict[str, Any], struct: dict[str, Any]) -> dict[str, Any]:
-    """Partition relations by whether they are internal, external, or unrelated.
-
-    Internal: every referenced object is a Struct member.
-    External: at least one member and at least one non-member are referenced.
-    Unrelated: no Struct member is referenced.
-    """
+    """Partition relations by whether they are internal, external, or unrelated."""
     members = set(struct.get("members", []))
     internal = []
     external = []
@@ -53,12 +48,7 @@ def classify_struct_relations(model: dict[str, Any], struct: dict[str, Any]) -> 
 
 
 def capture_struct(model: dict[str, Any], struct: dict[str, Any]) -> dict[str, Any]:
-    """Capture the internal geometric relations of an experimental Struct.
-
-    Struct is deliberately provisional. This captures relationships that should
-    survive a group-level transformation without turning them into universal
-    layout rules.
-    """
+    """Capture the internal geometric relations of an experimental Struct."""
     objects = _objects(model)
     members = list(struct.get("members", []))
     anchor_id = struct.get("anchor") or (members[0] if members else None)
@@ -141,3 +131,45 @@ def validate_struct_preservation(before_model: dict[str, Any], after_model: dict
         if bg.get("width") != ag.get("width") or bg.get("height") != ag.get("height"):
             failures.append({"member": oid, "type": "member-size"})
     return {"satisfied": not failures, "failures": failures}
+
+
+def guarded_member_geometry_edit(
+    model: dict[str, Any],
+    captured: dict[str, Any],
+    object_id: str,
+    geometry_patch: dict[str, Any],
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Apply a member edit only when current executable Struct invariants survive.
+
+    v0.1 enforces geometric invariants only. A rejected edit should later be
+    handled by an explicit Struct recompose/dissolve operation, not silently
+    applied to one member.
+    """
+    if object_id not in set(captured.get("members", [])):
+        return deepcopy(model), {"status": "not-applicable", "reason": "object-not-in-struct"}
+    trial = deepcopy(model)
+    obj = _objects(trial).get(object_id)
+    if not obj or not obj.get("geometry"):
+        return deepcopy(model), {"status": "not-applicable", "reason": "missing-member-geometry"}
+    before = deepcopy(obj["geometry"])
+    for key, value in geometry_patch.items():
+        if key in {"x", "y", "width", "height"}:
+            obj["geometry"][key] = value
+    report = validate_struct_preservation(model, trial, captured)
+    if not report["satisfied"]:
+        return deepcopy(model), {
+            "status": "rejected",
+            "reason": "struct-invariant-violation",
+            "object": object_id,
+            "requested_patch": deepcopy(geometry_patch),
+            "validation": report,
+            "resolution": "edit the Struct as a unit or explicitly recompose/dissolve it",
+        }
+    obj.setdefault("revision_provenance", []).append({"operation": "guarded-member-geometry-edit", "struct": captured.get("id")})
+    return trial, {
+        "status": "applied",
+        "object": object_id,
+        "before": before,
+        "after": deepcopy(obj["geometry"]),
+        "validation": report,
+    }
