@@ -1,6 +1,6 @@
 # Struct Core Candidate v0.1
 
-Status: Provisional / Core Candidate  
+Status: Ready for Core Decision  
 Date: 2026-08-17
 
 ## Observation
@@ -25,6 +25,8 @@ Date: 2026-08-17
 ## Provisional Definition
 
 Structは、**複数Objectまたは子Structと、それらの間で変換後も保持または評価すべき関係を束ねる構成単位**とする。
+
+保存対象Relationはmediumによって異なる。Structは特定の座標系やDOM primitiveやtimeline primitiveではなく、medium-specific relationを束ねる変換境界として扱う。
 
 ```json
 {
@@ -58,7 +60,7 @@ CTAはこの層に属し、CTAというrole自体をStructとはみなさない�
 
 ### Relation
 
-Object間の一つの関係。例: gap, alignment, reading sequence。
+Object間またはStruct間の一つの関係。例: gap, alignment, reading sequence, temporal offset。
 
 ### Struct
 
@@ -66,7 +68,7 @@ Object間の一つの関係。例: gap, alignment, reading sequence。
 
 ### Composition Strategy
 
-Page/Screenレベルで複数Struct/Object/Regionの配置原理を決める。
+Page/Screen/Timelineレベルで複数Struct/Object/Regionの配置・時間構成原理を決める。
 
 ### Design Knowledge Pattern
 
@@ -125,9 +127,33 @@ HTML/UIでは絶対座標を保存するのではなく、DOM/レイアウト上
 
 Paper/SVGでは主に `relative-position / member-size / alignment`、HTML/UIでは `common-parent / member-order / member-style / content-role-binding` が内部relationとなる。
 
-したがってStructのCore定義は特定のlayout primitiveを固定せず、**medium-specific relationsを束ねる変換境界**として定義する方が妥当である。
-
 `src/dam_experiment/html_structs.py` と `tests/test_html_structs.py` で再現可能にしている。
+
+### Motion / Timeline cross-medium case
+
+時間軸を持つ媒体でも同じ抽象化を検証した。
+
+`Visual + Subtitle + Context Label` を一つのMotion Structとして扱い、timeline上の別時刻へ移動した際に以下を保持した。
+
+- anchorに対する各memberの `temporal-offset`
+- 各memberの `duration`
+- track assignment
+- spatial treatment
+- style
+- semantic role
+- Struct外のbackground musicは変更しない
+
+例えばVisualが3.0秒、Subtitleが3.4秒、Labelが3.15秒から始まる構成を10.0秒へ移すと、Subtitleは10.4秒、Labelは10.15秒となる。時間軸の絶対値は変化するが内部時間関係は保存される。
+
+Subtitleのみのstartを変更してtemporal offsetを壊す編集はStruct invariant violationとして拒否する。
+
+この結果は、MotionでもStructが特定の座標系ではなく**保存すべき内部Relationを持つ変換単位**として成立することを支持する。
+
+- Paper/SVG: spatial relations
+- HTML/UI: parent/order/style relations
+- Motion/Timeline: temporal/spatial/style relations
+
+`src/dam_experiment/motion_structs.py` と `tests/test_motion_structs.py` で再現可能にしている。
 
 ### Withdrawn evidence: Price + CTA
 
@@ -156,7 +182,7 @@ Nested Struct:
 - `validate_nested_preservation()`
 - `move_child_struct_with_parent_guard()`
 
-HTML/UI cross-medium実験:
+HTML/UI Struct:
 
 `src/dam_experiment/html_structs.py`
 
@@ -164,11 +190,20 @@ HTML/UI cross-medium実験:
 - `move_html_struct()`
 - `validate_html_struct_preservation()`
 
-現時点ではpaper/SVGはgeometry relation、HTML/UIはDOM/order/style relationを中心に実行可能な形で検証している。semantic relationやhierarchy relationはschema上の候補であり、まだ全てをValidatorが実装しているわけではない。
+Motion/Timeline Struct:
+
+`src/dam_experiment/motion_structs.py`
+
+- `capture_motion_struct()`
+- `move_motion_struct()`
+- `validate_motion_struct_preservation()`
+- `guarded_motion_member_edit()`
+
+現時点ではmediumごとに実装を分けている。これはCore抽象とmedium adapterの境界を観察するため意図的であり、次段階では共通Struct contractとmedium-specific relation adapterへ整理する。
 
 Struct内部relationと外部relationは分離して扱う。Struct-level transformは内部relationを保存し、Struct外部へ接続するrelationは変換後の再解決対象とする。
 
-Object個別編集は、Structのpreserved relationを破壊しない場合のみ許可する暫定ルールとする。relationを破壊する変更が必要な場合は、Struct自体の再定義またはStruct-level transformとして扱う。
+Object個別編集は、Structのpreserved relationを破壊しない場合のみ許可する。relationを破壊する変更が必要な場合は、Struct自体の再定義、recompose/dissolve、またはStruct-level transformとして扱う。
 
 ## Decision Threshold
 
@@ -177,8 +212,10 @@ Core採用に向けた確認状況:
 - [x] 3種類以上の異なる構成で同じ抽象化が有効
 - [x] nested Structが成立し、親子変換境界を定義できる
 - [x] Struct内部relationと外部relationを分離できる
-- [x] Struct変換とObject個別修正の競合ルールを定義できるか（暫定）
+- [x] Struct変換とObject個別修正の競合ルールを定義できる（暫定）
 - [x] HTML / UIで紙以外のmediumでも同概念が成立
-- [ ] motion/time-based mediumでも同概念が成立するか
+- [x] motion/time-based mediumでも同概念が成立
 
-nested StructとHTML/UI cross-medium applicabilityまで確認できたため、StructをCoreへ昇格する根拠はかなり強くなった。残る主要な検証はtime-based mediumであるため、現時点では `Provisional / Core Candidate` を維持する。
+当初設定したCore候補条件はすべて満たした。したがってStructは `Provisional / Core Candidate` から **Core採用判断が可能な状態**へ進んだ。
+
+ただし、Core化の際にはpaper/html/motion別実装をそのまま統合するのではなく、共通ContractとRelation Adapter境界を先に仕様化する。
