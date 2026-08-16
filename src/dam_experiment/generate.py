@@ -8,6 +8,7 @@ from .content import apply_content_model
 from .critics import critique_pattern
 from .engine import load_model
 from .knowledge import load_patterns, retrieve_patterns
+from .placement_repair import repair_text_placement
 from .projection import project_pattern
 from .rendering import render_svg_layered
 from .repair import critic_guided_repair
@@ -140,24 +141,53 @@ def generate_from_brief(
         if pixel_evidence or semantic_for_placement:
             placement_candidates = recommend_text_placement(pixel_evidence, semantic_for_placement)
 
-        initial_critique = critique_pattern(pattern, projected)
+        placement_repair = None
+        placement_model = deepcopy(projected)
+        if repair and placement_candidates and pattern["id"] == "poster-visual-overlay":
+            def pixel_evaluator(candidate_model: dict[str, Any]):
+                if not analyze_assets:
+                    return None
+                analyzed = _analyze_bound_asset(visual_plan, candidate_model, asset_root)
+                return analyzed.get("evidence") if analyzed.get("status") == "analyzed" else None
+
+            placement_repair = repair_text_placement(
+                projected,
+                visual_plan,
+                placement_candidates,
+                semantic_evidence=semantic_evidence,
+                pixel_evaluator=pixel_evaluator if analyze_assets else None,
+            )
+            placement_model = placement_repair["model"]
+
+        initial_critique = critique_pattern(pattern, placement_model)
         repair_result = None
-        final_model = deepcopy(projected)
+        final_model = deepcopy(placement_model)
         final_critique = initial_critique
         if repair:
-            repair_result = critic_guided_repair(pattern, projected)
+            repair_result = critic_guided_repair(pattern, placement_model)
             final_model = repair_result["model"]
             final_critique = repair_result["after_critique"]
+
+        final_visual_analysis = visual_analysis
+        final_semantic_analysis = semantic_analysis
+        final_visual_critique = visual_critique
+        if placement_repair and placement_repair.get("applied"):
+            final_eval = placement_repair["final_evaluation"]
+            final_visual_critique = final_eval["critique"]
+            final_semantic_analysis = final_eval.get("semantic_analysis")
+            if analyze_assets:
+                final_visual_analysis = _analyze_bound_asset(visual_plan, placement_model, asset_root)
 
         svg = render_svg_layered(final_model)
         candidates.append({
             "rank": rank,
             "pattern": match,
             "visual_plan": visual_plan,
-            "visual_analysis": visual_analysis,
-            "semantic_analysis": semantic_analysis,
+            "visual_analysis": final_visual_analysis,
+            "semantic_analysis": final_semantic_analysis,
             "text_placement_candidates": placement_candidates,
-            "visual_critique": visual_critique,
+            "text_placement_repair": placement_repair,
+            "visual_critique": final_visual_critique,
             "projection": projection_trace,
             "initial_critique": initial_critique,
             "repair": repair_result,
@@ -173,11 +203,11 @@ def generate_from_brief(
         "candidates": candidates,
         "policy": {
             "content": "provided content is materialized with provenance; missing factual content is not invented",
-            "visual": "pixel and semantic evidence resolve only supported questions; text-placement utility retains its evidence axes",
+            "visual": "pixel and semantic evidence resolve only supported questions; text placement is re-evaluated after each trial",
             "retrieval": "contextual-fit ranking only",
             "constraints": "deterministic preservation becomes hard DAM constraints; perceptual requirements remain critic obligations",
             "critique": "pattern-specific diagnostics",
-            "repair": "observed and explainable failures only",
+            "repair": "placement changes apply only on measured risk reduction; other repairs remain observed and explainable",
             "selection": "no universal aesthetic score; retain candidate set and evidence",
         },
     }
@@ -193,13 +223,20 @@ def write_generation(result: dict[str, Any], output_dir: str | Path) -> dict[str
         filename = f'{c["rank"]}-{pid}.svg'
         visual_filename = f'{c["rank"]}-{pid}-visual-plan.json'
         (out / filename).write_text(c["svg"], encoding="utf-8")
-        visual_payload = {"plan": c["visual_plan"], "analysis": c.get("visual_analysis"), "semantic_analysis": c.get("semantic_analysis"), "text_placement_candidates": c.get("text_placement_candidates"), "critique": c["visual_critique"]}
-        (out / visual_filename).write_text(json.dumps(visual_payload, ensure_ascii=False, indent=2), encoding="utf-8")
+        visual_payload = {
+            "plan": c["visual_plan"],
+            "analysis": c.get("visual_analysis"),
+            "semantic_analysis": c.get("semantic_analysis"),
+            "text_placement_candidates": c.get("text_placement_candidates"),
+            "text_placement_repair": c.get("text_placement_repair"),
+            "critique": c["visual_critique"],
+        }
+        (out / visual_filename).write_text(json.dumps(visual_payload, ensure_ascii=False, indent=2, default=str), encoding="utf-8")
         summary["candidates"].append({
-            "rank": c["rank"], "pattern": c["pattern"], "visual_plan": c["visual_plan"], "visual_analysis": c.get("visual_analysis"), "semantic_analysis": c.get("semantic_analysis"), "text_placement_candidates": c.get("text_placement_candidates"), "visual_critique": c["visual_critique"], "visual_plan_file": visual_filename, "projection": c["projection"], "initial_critique": c["initial_critique"], "repairs": c["repair"]["repairs"] if c["repair"] else [], "unresolved_unknowns": c["repair"]["unresolved_unknowns"] if c["repair"] else [], "final_critique": c["final_critique"], "file": filename,
+            "rank": c["rank"], "pattern": c["pattern"], "visual_plan": c["visual_plan"], "visual_analysis": c.get("visual_analysis"), "semantic_analysis": c.get("semantic_analysis"), "text_placement_candidates": c.get("text_placement_candidates"), "text_placement_repair": {k: v for k, v in (c.get("text_placement_repair") or {}).items() if k != "model" and k != "trials"}, "visual_critique": c["visual_critique"], "visual_plan_file": visual_filename, "projection": c["projection"], "initial_critique": c["initial_critique"], "repairs": c["repair"]["repairs"] if c["repair"] else [], "unresolved_unknowns": c["repair"]["unresolved_unknowns"] if c["repair"] else [], "final_critique": c["final_critique"], "file": filename,
         })
 
-    (out / "result.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
+    (out / "result.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2, default=str), encoding="utf-8")
     return summary
 
 
