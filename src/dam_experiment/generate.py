@@ -7,8 +7,8 @@ from typing import Any
 from .content import apply_content_model
 from .critics import critique_pattern
 from .engine import load_model
+from .group_placement_repair import repair_overlay_group_placement
 from .knowledge import load_patterns, retrieve_patterns
-from .placement_repair import repair_text_placement
 from .projection import project_pattern
 from .rendering import render_svg_layered
 from .repair import critic_guided_repair
@@ -150,12 +150,13 @@ def generate_from_brief(
                 analyzed = _analyze_bound_asset(visual_plan, candidate_model, asset_root)
                 return analyzed.get("evidence") if analyzed.get("status") == "analyzed" else None
 
-            placement_repair = repair_text_placement(
+            placement_repair = repair_overlay_group_placement(
                 projected,
                 visual_plan,
                 placement_candidates,
                 semantic_evidence=semantic_evidence,
                 pixel_evaluator=pixel_evaluator if analyze_assets else None,
+                object_ids=["headline", "date"],
             )
             placement_model = placement_repair["model"]
 
@@ -203,11 +204,11 @@ def generate_from_brief(
         "candidates": candidates,
         "policy": {
             "content": "provided content is materialized with provenance; missing factual content is not invented",
-            "visual": "pixel and semantic evidence resolve only supported questions; text placement is re-evaluated after each trial",
+            "visual": "pixel and semantic evidence resolve only supported questions; overlay groups are re-evaluated after each trial",
             "retrieval": "contextual-fit ranking only",
             "constraints": "deterministic preservation becomes hard DAM constraints; perceptual requirements remain critic obligations",
             "critique": "pattern-specific diagnostics",
-            "repair": "placement changes apply only on measured risk reduction; other repairs remain observed and explainable",
+            "repair": "composition-aware placement changes apply only on measured risk reduction while preserving group invariants",
             "selection": "no universal aesthetic score; retain candidate set and evidence",
         },
     }
