@@ -9,7 +9,7 @@ Date: 2026-08-16
 
 1. Poster Overlay: Headline + Date
 2. Image + Caption
-3. Commerce Action Block: Price + CTA
+3. Brand Lockup: Logo mark + Wordmark
 
 いずれも、単なる複数選択ではなく、変換後も維持すべき内部関係を持つ。
 
@@ -46,6 +46,12 @@ Structは、**複数Objectと、それらの間で変換後も保持または評
 
 単一の視覚/意味要素。
 
+### Semantic / Functional Role
+
+ObjectやStructが担う意味・機能。例: headline, caption, CTA, price, navigation。
+
+CTAはこの層に属し、CTAというrole自体をStructとはみなさない。CTAを含む複数要素が、独立して保持すべき構成関係を持つ場合に限り、そのまとまりが別途Structになり得る。
+
 ### Relation
 
 Object間の一つの関係。例: gap, alignment, reading sequence。
@@ -72,31 +78,17 @@ Headline + Dateを個別に移動すると、相対間隔・alignment・reading 
 
 画像とキャプションを一体として移動する実験でも、画像asset、caption copy、内部距離、左揃え、member sizeを保持する必要が再現した。
 
-### Price + CTA
+### Logo mark + Wordmark
 
-価格表示とCTAを行動誘導ブロックとして移動する実験でも、価格→行動の順序、相対距離、member size、copyを保持する必要が再現した。周囲のlegal noteはStruct外部要素として変更されなかった。
+Logo markとWordmarkは、媒体上の役割とは別に、相対位置・サイズ・間隔を一体として保持するbrand lockupを形成する。再配置後もその内部関係を維持し、周囲のtagline等はStruct外部要素として独立に扱える。
 
 これにより「3種類以上の異なる構成で同じ抽象化が有効」というCore候補条件は満たした。
 
-### Relation boundary
+### Withdrawn evidence: Price + CTA
 
-`classify_struct_relations()` を追加し、Relationを以下へ分離できることを確認した。
+Price + CTAは一度Structの第三ケースとして扱ったが、CTAはまずfunctional/semantic roleであり、Structの存在証拠としては分類が不十分だったため撤回した。この修正はStructとRoleを混同しないための反証として保持する。
 
-- internal: 参照ObjectがすべてStruct member
-- external: Struct memberと非memberをまたぐ
-- unrelated: Struct memberを参照しない
-
-Struct移動ではinternal relationを保存対象とし、external relationを再評価対象としてtraceへ残す。Image + Captionでは `photo-caption-gap` がinternal、`caption-footer-gap` がexternalとして分離された。
-
-### Member edit conflict
-
-`guarded_member_geometry_edit()` を追加した。Struct memberの個別geometry編集を仮適用し、現在実行可能なStruct invariantを壊す場合は変更を拒否する。
-
-暫定ポリシーは以下とする。
-
-> Struct内部relationを破るObject単独編集は暗黙に適用しない。Struct全体の変換、または将来の明示的recompose/dissolve操作を要求する。
-
-これはStructが単なる選択グループではなく、編集境界を持つことを示す。
+`tests/test_structs.py` は、Struct移動後の内部relation保存、relation破壊の検出、Struct外部Objectの非変更を検証する。
 
 ## Current Implementation
 
@@ -108,13 +100,11 @@ Struct移動ではinternal relationを保存対象とし、external relationを�
 - `classify_struct_relations()`
 - `guarded_member_geometry_edit()`
 
-Tests:
+現時点ではgeometry relationを中心に実行可能な形で検証している。semantic relationやhierarchy relationはschema上の候補であり、まだ全てをValidatorが実装しているわけではない。
 
-- `tests/test_structs.py`
-- `tests/test_struct_relation_boundary.py`
-- `tests/test_struct_member_edit_guard.py`
+Struct内部relationと外部relationは分離して扱う。Struct-level transformは内部relationを保存し、Struct外部へ接続するrelationは変換後の再解決対象とする。
 
-現時点ではgeometry relationのみを実行可能な形で検証している。semantic relationやhierarchy relationはschema上の候補であり、まだ全てをValidatorが実装しているわけではない。
+Object個別編集は、Structのpreserved relationを破壊しない場合のみ許可する暫定ルールとする。relationを破壊する変更が必要な場合は、Struct自体の再定義またはStruct-level transformとして扱う。
 
 ## Decision Threshold
 
@@ -123,7 +113,7 @@ Core採用に向けた確認状況:
 - [x] 3種類以上の異なる構成で同じ抽象化が有効
 - [ ] nested Structが必要か
 - [x] Struct内部relationと外部relationを分離できるか
-- [x] Struct変換とObject個別修正の競合ルールを暫定定義できるか
+- [x] Struct変換とObject個別修正の競合ルールを定義できるか（暫定）
 - [ ] HTML / motion等、紙以外のmediumでも同概念が成立するか
 
-複数構成・relation boundary・編集競合まで同じ抽象化で説明できたため、Core候補としての根拠はかなり強まった。一方、nested Structとcross-medium applicabilityが未検証のため、現時点では `Provisional / Core Candidate` を維持する。
+3ケースで再現し、変換境界も定義できたためCore候補としての根拠は強まった。ただしnested Structとcross-medium applicabilityが未検証のため、現時点では引き続き `Provisional / Core Candidate` とする。
