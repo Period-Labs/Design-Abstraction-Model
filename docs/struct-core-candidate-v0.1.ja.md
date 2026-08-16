@@ -78,7 +78,25 @@ Headline + Dateを個別に移動すると、相対間隔・alignment・reading 
 
 これにより「3種類以上の異なる構成で同じ抽象化が有効」というCore候補条件は満たした。
 
-`tests/test_structs.py` は、Struct移動後の内部relation保存、relation破壊の検出、Struct外部Objectの非変更を検証する。
+### Relation boundary
+
+`classify_struct_relations()` を追加し、Relationを以下へ分離できることを確認した。
+
+- internal: 参照ObjectがすべてStruct member
+- external: Struct memberと非memberをまたぐ
+- unrelated: Struct memberを参照しない
+
+Struct移動ではinternal relationを保存対象とし、external relationを再評価対象としてtraceへ残す。Image + Captionでは `photo-caption-gap` がinternal、`caption-footer-gap` がexternalとして分離された。
+
+### Member edit conflict
+
+`guarded_member_geometry_edit()` を追加した。Struct memberの個別geometry編集を仮適用し、現在実行可能なStruct invariantを壊す場合は変更を拒否する。
+
+暫定ポリシーは以下とする。
+
+> Struct内部relationを破るObject単独編集は暗黙に適用しない。Struct全体の変換、または将来の明示的recompose/dissolve操作を要求する。
+
+これはStructが単なる選択グループではなく、編集境界を持つことを示す。
 
 ## Current Implementation
 
@@ -87,6 +105,14 @@ Headline + Dateを個別に移動すると、相対間隔・alignment・reading 
 - `capture_struct()`
 - `move_struct()`
 - `validate_struct_preservation()`
+- `classify_struct_relations()`
+- `guarded_member_geometry_edit()`
+
+Tests:
+
+- `tests/test_structs.py`
+- `tests/test_struct_relation_boundary.py`
+- `tests/test_struct_member_edit_guard.py`
 
 現時点ではgeometry relationのみを実行可能な形で検証している。semantic relationやhierarchy relationはschema上の候補であり、まだ全てをValidatorが実装しているわけではない。
 
@@ -96,8 +122,8 @@ Core採用に向けた確認状況:
 
 - [x] 3種類以上の異なる構成で同じ抽象化が有効
 - [ ] nested Structが必要か
-- [ ] Struct内部relationと外部relationを分離できるか
-- [ ] Struct変換とObject個別修正の競合ルールを定義できるか
+- [x] Struct内部relationと外部relationを分離できるか
+- [x] Struct変換とObject個別修正の競合ルールを暫定定義できるか
 - [ ] HTML / motion等、紙以外のmediumでも同概念が成立するか
 
-3ケースで再現したためCore候補としての根拠は強まったが、変換境界とcross-medium applicabilityが未検証のため、現時点では引き続き `Provisional / Core Candidate` とする。
+複数構成・relation boundary・編集競合まで同じ抽象化で説明できたため、Core候補としての根拠はかなり強まった。一方、nested Structとcross-medium applicabilityが未検証のため、現時点では `Provisional / Core Candidate` を維持する。
