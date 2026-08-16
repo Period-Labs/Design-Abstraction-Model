@@ -1,0 +1,17 @@
+{
+  "nodes": [
+    {"id":"page","parent":null,"tag":"main","class":"page","style":{"max-width":"720px","margin":"40px auto","font-family":"sans-serif"}},
+    {"id":"card","parent":"page","tag":"article","class":"card","semantic_role":"content-card","style":{"display":"grid","gap":"16px","padding":"20px","border":"1px solid #ddd"}},
+    {"id":"image","parent":"card","asset":"beer.jpg","alt":"Craft beer event","semantic_role":"primary-visual","style":{"width":"100%","aspect-ratio":"16 / 9","object-fit":"cover"}},
+    {"id":"title","parent":"card","content":"Craft Beer Night","semantic_role":"headline","style":{"font-size":"32px","margin":"0"}},
+    {"id":"meta","parent":"card","content":"2026.08.29 / Chiba","semantic_role":"metadata","style":{"font-size":"14px"}}
+  ],
+  "structs": [
+    {
+      "id":"card-struct",
+      "kind":"struct",
+      "members":["image","title","meta"],
+      "preserved_relations":["common-parent","member-order","member-style","content-role-binding"]
+    }
+  ]
+}
