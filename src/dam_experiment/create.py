@@ -8,6 +8,7 @@ from .content_specialist import propose_missing_content
 from .engine import load_model
 from .generate import generate_from_brief, write_generation
 from .knowledge import load_patterns
+from .semantic_visual import load_semantic_evidence
 
 
 def create_from_text(
@@ -21,6 +22,7 @@ def create_from_text(
     propose_content: bool = False,
     analyze_assets: bool = False,
     asset_root: str | Path | None = None,
+    semantic_evidence_path: str | Path | None = None,
 ) -> dict[str, Any]:
     """Natural-language entrypoint for the experimental DAM generator."""
     brief = interpret_brief(text)
@@ -32,6 +34,7 @@ def create_from_text(
 
     fixture = load_model(fixture_path)
     patterns = load_patterns(patterns_dir)
+    semantic_evidence = load_semantic_evidence(semantic_evidence_path) if semantic_evidence_path else None
     result = generate_from_brief(
         brief,
         fixture,
@@ -40,6 +43,7 @@ def create_from_text(
         repair=repair,
         analyze_assets=analyze_assets,
         asset_root=asset_root,
+        semantic_evidence=semantic_evidence,
     )
     summary = write_generation(result, output_dir)
     out = Path(output_dir)
