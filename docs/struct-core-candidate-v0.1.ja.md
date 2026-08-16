@@ -24,18 +24,22 @@ Date: 2026-08-17
 
 ## Provisional Definition
 
-Structは、**複数Objectと、それらの間で変換後も保持または評価すべき関係を束ねる構成単位**とする。
+Structは、**複数Objectまたは子Structと、それらの間で変換後も保持または評価すべき関係を束ねる構成単位**とする。
 
 ```json
 {
-  "id": "image-caption",
+  "id": "card",
   "kind": "struct",
-  "members": ["photo", "caption"],
-  "anchor": "photo",
+  "members": [
+    "image",
+    {"struct": "brand-lockup"},
+    "title",
+    "meta"
+  ],
+  "anchor": "image",
   "preserved_relations": [
     "relative-position",
-    "member-size",
-    "caption-follows-image"
+    "member-size"
   ]
 }
 ```
@@ -58,7 +62,7 @@ Object間の一つの関係。例: gap, alignment, reading sequence。
 
 ### Struct
 
-複数Objectと複数Relationを一つの意味ある構成単位として束ね、変換境界を持つ。
+複数Object/子Structと複数Relationを一つの意味ある構成単位として束ね、変換境界を持つ。
 
 ### Composition Strategy
 
@@ -83,6 +87,27 @@ Headline + Dateを個別に移動すると、相対間隔・alignment・reading 
 Logo markとWordmarkは、媒体上の役割とは別に、相対位置・サイズ・間隔を一体として保持するbrand lockupを形成する。再配置後もその内部関係を維持し、周囲のtagline等はStruct外部要素として独立に扱える。
 
 これにより「3種類以上の異なる構成で同じ抽象化が有効」というCore候補条件は満たした。
+
+### Nested Struct: Card contains Brand Lockup
+
+Card Structの内部memberとしてBrand Lockup Structを持つ階層構造を実験した。
+
+- Parent: `card`
+- Child: `brand-lockup`
+- Leaf Objects: `image / logo-mark / wordmark / title / meta`
+
+親Structを移動した場合は子Structをleaf Objectへ展開し、親の内部関係だけでなく、子Struct自身の内部関係も同時に検証する。
+
+一方、子Structだけを親の中で移動しようとした場合は、子の内部関係が維持されていても親Structの保存関係を破壊する可能性がある。この場合は変更を拒否し、Parent-level transformまたは親Structのrecomposeを要求する。
+
+暫定階層ルール:
+
+1. Parent transformはすべてのdescendant leafへ伝播する。
+2. すべてのnested Structは変換後に独立してinvariant validationされる。
+3. Child-only transformはancestor invariantsを満たす場合のみ許可する。
+4. Struct参照cycleは無効とする。
+
+`src/dam_experiment/nested_structs.py` と `tests/test_nested_structs.py` で再現可能にしている。
 
 ### HTML/UI Card cross-medium case
 
@@ -110,6 +135,8 @@ Price + CTAは一度Structの第三ケースとして扱ったが、CTAはまず
 
 ## Current Implementation
 
+Paper/SVG Struct:
+
 `src/dam_experiment/structs.py`
 
 - `capture_struct()`
@@ -117,6 +144,17 @@ Price + CTAは一度Structの第三ケースとして扱ったが、CTAはまず
 - `validate_struct_preservation()`
 - `classify_struct_relations()`
 - `guarded_member_geometry_edit()`
+
+Nested Struct:
+
+`src/dam_experiment/nested_structs.py`
+
+- `resolve_struct_leaves()`
+- `materialize_struct()`
+- `capture_nested_struct()`
+- `move_nested_struct()`
+- `validate_nested_preservation()`
+- `move_child_struct_with_parent_guard()`
 
 HTML/UI cross-medium実験:
 
@@ -137,10 +175,10 @@ Object個別編集は、Structのpreserved relationを破壊しない場合の�
 Core採用に向けた確認状況:
 
 - [x] 3種類以上の異なる構成で同じ抽象化が有効
-- [ ] nested Structが必要か
-- [x] Struct内部relationと外部relationを分離できるか
+- [x] nested Structが成立し、親子変換境界を定義できる
+- [x] Struct内部relationと外部relationを分離できる
 - [x] Struct変換とObject個別修正の競合ルールを定義できるか（暫定）
 - [x] HTML / UIで紙以外のmediumでも同概念が成立
 - [ ] motion/time-based mediumでも同概念が成立するか
 
-HTML/UIまでcross-medium applicabilityが確認できたため、StructをCoreへ昇格する根拠はかなり強くなった。ただしnested Structとtime-based mediumは未検証なので、現時点では `Provisional / Core Candidate` を維持する。
+nested StructとHTML/UI cross-medium applicabilityまで確認できたため、StructをCoreへ昇格する根拠はかなり強くなった。残る主要な検証はtime-based mediumであるため、現時点では `Provisional / Core Candidate` を維持する。
