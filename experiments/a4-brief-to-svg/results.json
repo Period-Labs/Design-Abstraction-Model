@@ -1,0 +1,13 @@
+{
+  "visual-first": [
+    {"rank":1,"pattern_id":"poster-visual-overlay","retrieval_score":0.8733,"output":"outputs/poster-visual-overlay.svg"},
+    {"rank":2,"pattern_id":"hero-dominant","output":"outputs/hero-dominant.svg"},
+    {"rank":3,"pattern_id":"editorial","output":"outputs/editorial.svg"}
+  ],
+  "information-first": [
+    {"rank":1,"pattern_id":"editorial","retrieval_score":0.9,"output":"outputs/editorial.svg"},
+    {"rank":2,"pattern_id":"hero-dominant","output":"outputs/hero-dominant.svg"},
+    {"rank":3,"pattern_id":"poster-visual-overlay","output":"outputs/poster-visual-overlay.svg"}
+  ],
+  "note":"Retrieval score reflects contextual pattern fit, not rendered design quality."
+}

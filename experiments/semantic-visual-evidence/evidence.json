@@ -1,0 +1,24 @@
+{
+  "semantic_evidence_version": "0.1-experimental",
+  "provider": {
+    "name": "fixture-detector",
+    "version": "reference-case",
+    "provenance": "synthetic semantic fixture for DAM experiment"
+  },
+  "regions": [
+    {
+      "id": "face-1",
+      "label": "face",
+      "box": {"x": 0.55, "y": 0.12, "width": 0.25, "height": 0.28},
+      "importance": 1.0,
+      "confidence": 0.95
+    },
+    {
+      "id": "product-1",
+      "label": "product",
+      "box": {"x": 0.48, "y": 0.52, "width": 0.32, "height": 0.35},
+      "importance": 0.9,
+      "confidence": 0.9
+    }
+  ]
+}

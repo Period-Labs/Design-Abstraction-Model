@@ -1,0 +1,19 @@
+{
+  "visual-first": {
+    "winner": "poster-visual-overlay",
+    "candidates": [
+      {"pattern_id":"poster-visual-overlay","retrieval_fit":0.8733,"intent_projection_fit":1.0,"hard_valid":1.0,"selection_utility":0.9430},
+      {"pattern_id":"hero-dominant","retrieval_fit":0.4867,"intent_projection_fit":0.4372,"hard_valid":1.0,"selection_utility":0.5720},
+      {"pattern_id":"editorial","retrieval_fit":0.2,"intent_projection_fit":0.1809,"hard_valid":1.0,"selection_utility":0.3533}
+    ]
+  },
+  "information-first": {
+    "winner": "editorial",
+    "candidates": [
+      {"pattern_id":"editorial","retrieval_fit":0.9,"intent_projection_fit":0.7368,"hard_valid":1.0,"selection_utility":0.8629},
+      {"pattern_id":"poster-visual-overlay","retrieval_fit":0.2333,"intent_projection_fit":1.0,"hard_valid":1.0,"selection_utility":0.6550},
+      {"pattern_id":"hero-dominant","retrieval_fit":0.2,"intent_projection_fit":1.0,"hard_valid":1.0,"selection_utility":0.6400}
+    ],
+    "finding": "The current information-first projection metric is too coarse: overlay and hero-dominant both receive 1.0 intent_projection_fit. Editorial wins mainly because retrieval fit is stronger. Critic refinement is required."
+  }
+}

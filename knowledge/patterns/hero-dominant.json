@@ -1,0 +1,44 @@
+{
+  "id": "hero-dominant",
+  "kind": "design-knowledge-pattern",
+  "status": "experimental",
+  "name": "Hero Dominant",
+  "intent": [
+    "increase-primary-visual-focus",
+    "maintain-clear-information-separation"
+  ],
+  "medium_scope": ["print-poster", "single-page-graphic"],
+  "art_direction_cues": ["visual-first", "clear", "direct"],
+  "content_conditions": {
+    "preferred": [
+      "one-strong-primary-visual",
+      "moderate-information-density",
+      "headline-and-visual-can-remain-separate"
+    ]
+  },
+  "strategy": {
+    "type": "composition-strategy",
+    "operations": [
+      "allocate-large-hero-region",
+      "keep-headline-above-or-adjacent-to-hero",
+      "retain-secondary-information-as-separate-block"
+    ]
+  },
+  "tradeoffs": [
+    "message-and-visual-are-less-integrated-than-overlay",
+    "may-feel-conventional-if-spacing-and-crop-are-generic",
+    "requires-careful-balance-between-headline-and-hero"
+  ],
+  "evaluation_axes": [
+    "primary-visual-focus",
+    "hierarchy",
+    "information-clarity",
+    "spatial-balance"
+  ],
+  "evidence": [],
+  "confidence": "low",
+  "provenance": {
+    "source": "DAM composition strategy experiment",
+    "repository_experiment": "experiments/a4-composition-strategies"
+  }
+}
