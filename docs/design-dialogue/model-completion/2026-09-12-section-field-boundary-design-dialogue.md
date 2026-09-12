@@ -13,6 +13,9 @@ relations:
   - type: informed_by
     target: dam-model-completion-repository-audit
     evidence: "Uses the repository-audit finding (§7, §8) that Section has zero worked patterns and that the raw chat's Section/Field articulation is clearer than the current spec prose."
+  - type: related_to
+    target: dam-pattern-library
+    evidence: "Amended below after Phase 3 produced a worked multi-Field-per-Section example."
 ---
 
 # DAM Section/Field Boundary Review
@@ -141,3 +144,23 @@ merging Section into Field (or demoting Section to a pure document/HTML
 mapping convenience rather than a DAM-model concept) should be considered
 as an alternative — not silently defaulted to keeping Section for
 tradition's sake. Not yet written into any canonical document.
+
+## Amendment (2026-09-12, Phase 3 update)
+
+Phase 3 (`docs/design-abstraction-model-pattern-library.md`, Section and
+Field entries) produced one worked example: a Company Section sharing a
+single background band while containing two Fields with genuinely
+different presentation-rule scopes (a text-content Field with standard
+padding/width, and a full-bleed Map Field). This satisfies the condition
+this document set for treating Section as demonstrated rather than purely
+hypothetical.
+
+**Outcome updated**: Section is retained as a first-class concept, upgraded
+from "defined and awaiting a positive worked example" to "defined and
+evidenced by one worked example." This is explicitly **not** treated as a
+closed matter — one example is a low evidentiary bar relative to the rest
+of the vocabulary, and the Pattern Library entry for Section records this
+gap directly rather than treating it as fully resolved. Phase 5 should
+still weigh whether further pattern-gathering strengthens or undermines
+Section's independent justification before treating it as settled at the
+same confidence level as Field.
