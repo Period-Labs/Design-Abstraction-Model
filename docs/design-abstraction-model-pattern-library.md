@@ -22,6 +22,8 @@ relations:
     target: dam-section-field-boundary
   - type: related_to
     target: dam-ornament-definition
+  - type: related_to
+    target: dam-model-completion-review-2026-09-12
 provisional:
   proposed_type: pattern-library
   reason: >-
@@ -123,13 +125,16 @@ isolated from its Prime.
   answer/description, *that* pair is its own Struct; the outer heading is
   not part of it.
 
-**Boundary cases.**
+**Boundary cases (narrowed, Cycle 2).**
 
-- **Co-equal triads** (e.g. icon + number + label in a stat display):
-  genuinely ambiguous under the current binary-with-nesting rule — no
-  principled way to choose which two of the three nest inside the other.
-  Recorded as unresolved rather than forced into a decomposition
-  (`2026-09-12-struct-definition-design-dialogue.md`, Proposal A review).
+- **Co-equal triads** (e.g. icon + number + label in a stat display): two
+  independently observed real cases (Slack, Starbucks — see "Cycle 2 —
+  Independently observed examples," below) both resolved via the
+  multi-element decision procedure (remove redundant Ornaments; nest by
+  natural reading order) without needing an n-ary extension. Downgraded
+  from "known boundary case" to "hypothetical, zero observed instances
+  found." See `2026-09-12-struct-definition-design-dialogue.md`, Cycle 2
+  amendment.
 - **Product-Price** and **Content-CTA**: boundary cases for the *inference*
   rule, not for Struct's definition — the visually dominant element
   (price, CTA button) is routinely not the Prime. See the Prime/Affix
@@ -140,22 +145,31 @@ heading+paragraph, `dl`/`dt`/`dd`, etc., chosen per document semantics —
 never definitional. Non-HTML: any target renderer's equivalent grouping
 primitive (slide text boxes, print blocks).
 
-**Unresolved questions.** Co-equal triad decomposition (above); whether a
-general "sufficiency rule" for AI inference of Struct (proposed in the
-Struct dialogue) holds up against a wider sample than tested here.
+**Unresolved questions.** A genuine co-equal, unordered, all-meaningful
+triad (no removable Ornament, no natural order) has not been observed;
+whether a general "sufficiency rule" for AI inference of Struct holds up
+against a wider sample than tested here.
 
-**Completion status.** Core definition and role-count invariant: accepted.
-Nesting: accepted and now evidenced with a citable example. One boundary
-case (co-equal triads) intentionally left open, not solved for the sake of
-completion.
+**Completion status (Cycle 2).** Core definition: revised to
+reference/contextual dependence (see Prime/Affix, below). Role-count
+invariant: accepted. Nesting: accepted, now with a real evidence-based
+decision procedure (Ornament-removal, then order-based nesting), not just
+a citable example. The co-equal-triad boundary case is downgraded from
+"open" to "hypothetical, unobserved."
 
 ---
 
 ## Prime / Affix
 
-**Definition.** Prime is the role occupied by whichever side of a Struct
-remains independently meaningful in isolation ("stands alone"). Affix is
-the role occupied by the side that does not.
+**Definition (Cycle 2).** Prime is the role that supplies the specific
+referent/value that completes the pair's meaning. Affix is the role whose
+content is not a specific, self-sufficient communicative unit without that
+referent. Literal grammatical stand-alone-ness ("does this read as a
+complete sentence in isolation") is a **heuristic signal**, not the
+definition — real Wikipedia captions and FAQ answers show grammatically
+complete Affixes are common (see "Cycle 2 — Independently observed
+examples," below, and
+`2026-09-12-prime-affix-relational-definition-design-dialogue.md`).
 
 **Purpose.** To assign Struct's two roles by a test that does not depend
 on visual weight, tag choice, or content type — see the contradiction this
@@ -318,90 +332,100 @@ boundary from its parent (e.g. a plain inline `span` with no independent
 spacing/background/width rule) is not a Field — it is just content inside
 whatever Field already applies.
 
-**Boundary cases — resolves the Section/Field open question.** A single
-"Company Section" sharing one continuous background band was previously
-modeled in the legacy pattern library as one Company Field containing
-company text plus "map ornament or media." Re-examined here: the company
-text block (max-width constrained, standard padding) and an embedded map
-(commonly full-bleed, zero padding, breaking out of the standard content
-width) apply **different** presentation-rule scopes while sharing the same
-background/Section-level context. This is a genuine, concrete case of one
-Section containing two distinct Fields (a "Company Information Field" and
-a "Map Field"), which the Section/Field dialogue required before treating
-Section as demonstrated rather than hypothetical. This finding **updates**
-that dialogue's Outcome — see the amendment appended to
-`2026-09-12-section-field-boundary-design-dialogue.md`.
+**Boundary cases — Cycle 2 retraction notice.** **The paragraph that
+previously appeared here was a constructed example, not an independently
+observed one, and is retracted as empirical support by the independent
+review**
+(`2026-09-12-model-completion-review.md`, Finding 4) and by the Cycle 2
+Section/Field amendment
+(`2026-09-12-section-field-boundary-design-dialogue.md`). It is left
+below, struck through in effect, per "history over overwrite" — do not
+cite it as evidence. See "Cycle 2 — Independently observed examples,"
+below, for what a genuine search for this pattern actually found (a
+negative result on two real, checked sites).
+
+<details><summary>Original (retracted) text</summary>
+
+A single "Company Section" sharing one continuous background band was
+previously modeled in the legacy pattern library as one Company Field
+containing company text plus "map ornament or media." Re-examined here:
+the company text block (max-width constrained, standard padding) and an
+embedded map (commonly full-bleed, zero padding, breaking out of the
+standard content width) apply different presentation-rule scopes while
+sharing the same background/Section-level context. This was presented as
+a genuine, concrete case of one Section containing two distinct Fields.
+
+</details>
 
 **Implementation projections.** A `div`/`section` wrapper with its own
 class scope; not itself a fixed HTML element choice.
 
 **Unresolved questions.** None beyond what Section still carries (below).
 
-**Completion status.** Definition and defining-property-vs-consequence
-distinction: accepted. Section-boundary evidence: now demonstrated (see
-above), upgraded from the Phase 2 "unproven hypothesis" status.
+**Completion status (Cycle 2).** Definition and defining-property-vs-
+consequence distinction: accepted. Section-boundary evidence: the Phase 3
+upgrade is **retracted**; see the Section entry below for Section's
+current (demoted) status.
 
 ---
 
-## Section
+## Section (demoted, Cycle 2 — see retraction notice under Field, above)
 
-**Definition.** An optional outer grouping used when a document-level
-context boundary (typically a shared background or whitespace band) does
-not coincide one-to-one with a single Field's presentation-rule scope.
+**Definition (Cycle 2).** A document/mapping-level convenience for
+grouping one or more Fields under a shared document landmark. No longer
+asserted to carry independent DAM-relational invariants of its own — see
+`docs/design-abstraction-model-spec.md`, Section entry, for the current
+canonical statement.
 
-**Purpose.** To let one shared document-level visual context (e.g. one
-background color band) host more than one internally-differently-treated
-Field, without forcing every presentation-rule change to also be a
-document-division.
+**Purpose (original, now unsupported as stated).** To let one shared
+document-level visual context (e.g. one background color band) host more
+than one internally-differently-treated Field. This purpose has not been
+confirmed by any independently observed example (Cycle 2 searched and did
+not find one).
 
-**Responsibility.** Owning the outer, typically background/whitespace-
-level boundary; grouping one or more Fields under it.
+**Responsibility.** Grouping one or more Fields under a shared document
+landmark. No claim of an independent presentation-rule role.
 
 **Non-responsibility.** Section does not itself define presentation rules
-for its contained content beyond the outer boundary — that is delegated to
-its Field(s). When a page's semantic division and visual-treatment scope
-coincide 1:1 (the common case), Section and Field boundaries coincide and
-only one wrapping level is materially observable; this is expected, not a
-modeling failure.
+for its contained content — that is delegated entirely to its Field(s).
 
 **Relation to other concepts.** Contains one or more Fields.
 
-**Invariants.** (Provisional, given only one worked example exists so
-far.) A Section's boundary must be demonstrable independently of any one
-Field's boundary — i.e. removing the Field-level distinctions should still
-leave a recognizable outer boundary (the shared background).
+**Invariants (withdrawn, Cycle 2).** The original invariant ("a Section's
+boundary must be demonstrable independently of any one Field's boundary")
+is withdrawn as unevidenced — see the Cycle 2 amendment to
+`2026-09-12-section-field-boundary-design-dialogue.md`.
 
-**Valid examples.** The Company Section / Company-Information Field +
-Map Field split described under Field, above — currently the corpus's
-**only** positive example of Section adding something Field alone does
-not.
+**Valid examples.** None independently observed for the original
+(multi-Field-per-Section) claim. A real, independently observed example
+*does* exist for the opposite, weaker claim — semantic sections with no
+distinct Field-level role — see Wikipedia in "Cycle 2 — Independently
+observed examples," below.
 
 **Counterexamples.** Any of the existing "Field patterns" (Hero, Feature,
-Product, CTA, Footer) used as a single, undivided area — these remain
-valid as Field-only cases where Section's boundary coincides exactly with
-the Field's and is not separately observable; they are not evidence that
-Section is unnecessary, but they are also not evidence that it is.
+Product, CTA, Footer) used as a single, undivided area remain valid as
+Field-only cases.
 
-**Boundary cases.** The legacy pattern library's total absence of Section
-examples (§8 of the repository audit) is now partially, not fully,
-addressed — one worked example exists where zero did before. Whether
-Section earns its place as a first-class DAM concept versus a convenience
-grouping should be revisited if further pattern-gathering keeps failing to
-produce additional independent examples.
+**Boundary cases (Cycle 2).** Two real sites (Wikipedia, Starbucks) were
+checked directly; neither supports the original claim, and Wikipedia
+positively supports the opposite (semantic sections without independent
+visual treatment). See "Cycle 2 — Independently observed examples,"
+below.
 
 **Implementation projections.** `<section>` where document semantics
-support it; not equivalent to Section by tag name alone
-(`specification.md` already states this correctly).
+support it; not equivalent to Section by tag name alone.
 
-**Unresolved questions.** Whether one example is sufficient evidence to
-keep Section as a permanent, first-class concept, or whether it should
-remain conditionally retained pending more examples. Not resolved here;
-recorded as still-open for Phase 5 to decide with fuller evidence-gathering
-time than this pass had.
+**Unresolved questions (Cycle 2).** Whether the demoted, grouping-only
+form of Section is itself necessary, or whether it should be removed
+entirely and represented purely as an implementation-mapping detail with
+no DAM vocabulary entry. See
+`2026-09-12-unresolved-questions.md`.
 
-**Completion status.** Upgraded from "zero evidence" (Phase 1/2) to "one
-worked example" (Phase 3). Not yet at the evidentiary bar the rest of the
-vocabulary meets; flagged explicitly rather than treated as solved.
+**Completion status (Cycle 2).** Downgraded from "one worked example" to
+"demoted to a document/mapping convenience; original independent-status
+claim retracted as non-empirical." This is a real finding of the
+falsification exercise, not a loss — it corrected a claim that would
+otherwise have been canonicalized on constructed evidence alone.
 
 ---
 
@@ -440,18 +464,34 @@ in some contexts, such as a real photo of a physical storefront used as
 proof of location) is **not** Ornament merely because it is positioned
 like one.
 
-**Boundary cases.** The storefront-photo case above is left genuinely
-ambiguous, dependent on authorial intent rather than an inspectable rule —
-recorded as unresolved, consistent with the Ornament dialogue.
+**Classification procedure (Cycle 2) — the redundancy test.** Test the
+element against semantic content already declared elsewhere in the same
+composition (heading, label, alt text). No information lost by removal →
+Ornament. Information lost that the declared content doesn't already
+state → not Ornament, regardless of decorative styling/position. See
+"Cycle 2 — Independently observed examples," below, for two real cases
+(Slack icon → Ornament; Starbucks promo photo → not Ornament) and
+`2026-09-12-ornament-definition-design-dialogue.md`, Cycle 2 amendment.
+
+**Boundary cases (narrowed, Cycle 2).** The storefront-photo case above is
+resolved by the redundancy test **when comparable declared content
+exists** to test it against (as the Starbucks case shows). It remains
+genuinely ambiguous, dependent on authorial intent, only when **no**
+comparable declared content exists to compare against (e.g. an image with
+no accompanying text at all) — narrower than the original open question.
 
 **Implementation projections.** `aria-hidden="true"`, `aside`, or
 equivalent — a reliable consequence/signal of Ornament status, not its
 definition.
 
-**Unresolved questions.** The decorative-but-meaningful ambiguity, above.
+**Unresolved questions (narrowed, Cycle 2).** The decorative-but-
+meaningful ambiguity only when no comparable declared content exists to
+run the redundancy test against.
 
-**Completion status.** Definition and non-responsibility: accepted. One
-ambiguous boundary case intentionally left open.
+**Completion status (Cycle 2).** Definition and non-responsibility:
+accepted. Classification procedure: accepted (the redundancy test), tested
+against two real cases. Remaining ambiguity narrowed to the no-comparable-
+content case.
 
 ---
 
@@ -480,3 +520,63 @@ recorded open boundary rather than a forced resolution. Section: improved
 from zero to one worked example; explicitly flagged as still
 under-evidenced. Not a finished, closed corpus — Phase 5 should keep
 adding examples rather than treating this list as exhaustive.
+
+**Cycle 2 update (2026-09-12).** The independent review found the
+"Section" improvement above was a constructed, not observed, example and
+retracted it as empirical support (see
+`2026-09-12-section-field-boundary-design-dialogue.md`, Cycle 2
+amendment). The text above is left as-is, per "history over overwrite,"
+but MUST NOT be read as confirmed evidence going forward — see the
+Cycle 2 entries below, which are all independently observed with
+provenance, per the Cycle 2 work order's requirement to distinguish
+observed from constructed examples explicitly.
+
+---
+
+## Cycle 2 — Independently observed examples (with provenance)
+
+Every entry below was fetched from a live, independently existing source
+on 2026-09-12, not created to prove the model. Each is tagged **observed**,
+**counterexample**, or **boundary case**. No entry in this section is
+**constructed**; where a constructed example is discussed for logic-
+testing only (in the source Design Dialogues), it is explicitly labeled as
+such there and is not repeated here as if it were evidence.
+
+### Struct / Prime-Affix
+
+| Tag | Source | Content | Test result |
+|---|---|---|---|
+| observed | `en.wikipedia.org/wiki/Eiffel_Tower` | Caption: "First drawing of the Eiffel Tower by Maurice Koechlin including size comparison with other Parisian landmarks..." | Grammatically complete and independently meaningful, yet still functions as an Affix (caption) — falsifies literal stands-alone-ness as a sufficient definition; motivated the reference/contextual-dependence refinement. |
+| observed | `en.wikipedia.org/wiki/Wikipedia:FAQ/Main` | Q: "How do I edit a page?" A: "Editing most Wikipedia pages is easy! Simply click the 'Edit' tab..." | Same falsification pattern as above, independent source/content type. |
+| observed | `en.wikipedia.org/wiki/Wikipedia:FAQ/Main` | Q: "Can I rely on Wikipedia for advice on medical, legal, financial..." A: "In a word, no." | Confirms the original literal-dependence signal still holds for short, elliptical Affixes. |
+| observed | `apple.com/shop/buy-iphone/iphone-16` | "128GB ... Pink ... $829.00" | Confirms product = Prime, price = Affix; price alone is referentially void. |
+| observed | `stripe.com` | Headline (content) + CTA "始める" | Confirms content = Prime, CTA = Affix; CTA alone is referentially void. |
+| observed, boundary case | `slack.com` homepage stats | "7 億" (number) + "1 日に送信されるメッセージ数" (label) | Neither side is literally self-sufficient alone — a real case the original binary stands-alone test cannot classify. Resolved under reference/contextual dependence as Prime = label, Affix = number, flagged as a judgment call, not mechanical. |
+
+### Struct — multi-element decision procedure
+
+| Tag | Source | Content | Test result |
+|---|---|---|---|
+| observed | `slack.com` homepage stats widget | icon + number + label, three visible parts | Icon removed via the Ornament redundancy test (redundant with the label); remainder is an ordinary binary Struct. No n-ary structure needed. |
+| observed | `starbucks.com` homepage promo blocks | image + heading + description + CTA, four visible parts | Resolved via principled nested binary decomposition using the elements' natural reading order (image → heading → description → CTA); no arbitrary nesting choice required. |
+| counterexample (negative search result) | — | A genuinely co-equal, unordered, all-meaningful 3+-element composition | Actively searched for; not found in this cycle. Recorded as a negative result, not evidence of absence. |
+
+### Section / Field
+
+| Tag | Source | Content | Test result |
+|---|---|---|---|
+| observed | `en.wikipedia.org/wiki/Eiffel_Tower` (and Wikipedia generally) | Document-semantic sections ("History," "Design," ...) | No corresponding distinct visual-treatment scope per section — real, confirmed instance of Section without an independent Field-level role. |
+| counterexample (negative search result) | `starbucks.com` | Checked directly for one shared background containing multiple differently-treated Fields | Explicitly not present; promo blocks are sequential, independent units, not a shared-scope, multi-Field composition. |
+| counterexample (negative search result) | general web search, JP corporate "access" page convention | Text address + embedded map, commonly described as sharing "the same section" | Common as a described convention, but no single real page was independently confirmed to place them under one demonstrably shared visual scope with internally *differing* Field treatment (as opposed to ordinary shared-Field content). |
+
+### Ornament
+
+| Tag | Source | Content | Test result |
+|---|---|---|---|
+| observed | `slack.com` homepage stats | Icon next to each number+label stat | Redundant with the already-declared label text; classified Ornament. |
+| observed, boundary case | `starbucks.com` homepage promo block | Product photo styled/positioned like a decorative hero image | Not redundant — carries specific visual/product information the heading text does not state; classified meaningful content, not Ornament, despite decorative styling/position. |
+
+This section supersedes the retracted Section claim above as the
+authoritative Cycle 2 evidence record. Future cycles should continue
+appending dated, provenance-tagged entries in this format rather than
+replacing this section.

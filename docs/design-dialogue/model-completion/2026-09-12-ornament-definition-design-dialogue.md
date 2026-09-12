@@ -16,6 +16,9 @@ relations:
   - type: informed_by
     target: dam-model-completion-repository-audit
     evidence: "Uses the audit finding (§7) that current docs blend Ornament's definition with its aria-hidden consequence."
+  - type: related_to
+    target: dam-model-completion-review-2026-09-12
+    evidence: "Amended per Finding 6 and Cycle 2 Track D using real observed examples; introduces the redundancy test."
 ---
 
 # DAM Ornament Definition Review
@@ -110,9 +113,74 @@ forced to a rule here.
 
 ## Canonicalization
 
-Pending Phase 5. Required change: restate Ornament's definition
-foremost as exclusion from the meaning-bearing content graph, with
-`aria-hidden` explicitly labeled a consequence/signal rather than part of
-the definition — mirroring, but not identical to, the Prime/Affix
-correction (the signal itself is reliable here, only its documentary role
-needs correcting). Not yet written into any canonical document.
+Incorporated into `docs/design-abstraction-model-spec.md` as described.
+Superseded/extended by the Cycle 2 amendment below, which adds a concrete
+classification procedure for the previously-unresolved ambiguous case.
+
+## Amendment (2026-09-12, Cycle 2 — Track D)
+
+The independent review (`2026-09-12-model-completion-review.md`,
+Finding 6) required Ornament to be classified as either producer-declared,
+an inferable classification over upstream intent, or a DAM-authored
+semantic decision — rejecting the third option as inconsistent with the
+canonical rule that semantic meaning is owned upstream of DAM.
+`2026-09-12-cycle-2-work-order.md` Track D required testing this against
+observed ambiguous media/content examples.
+
+### Observed examples
+
+- **Slack stats widget icons** — `https://slack.com` (fetched 2026-09-12).
+  Each stat (e.g. "7 億" / "1 日に送信されるメッセージ数") is paired with a
+  distinct icon. Test: does removing the icon lose any information not
+  already present in the number+label text? No — the icon is illustrative
+  of a category the text already names in full. **Classified Ornament.**
+- **Starbucks promo image** — `https://www.starbucks.com` (fetched
+  2026-09-12). An image of "Four fall drinks on a table" paired with
+  heading "Fall is here. Cue the hits." Test: does removing the image lose
+  information the heading text does not already convey? Yes — the heading
+  does not specify which drinks or what they look like; the image is the
+  only carrier of that specific visual/product information. **Classified
+  meaningful content, not Ornament**, despite being styled and positioned
+  like a typical decorative "hero" image. This is a real instance of the
+  work order's target case: an object that could plausibly be decorative
+  by position/styling alone, resolved correctly by testing content rather
+  than position.
+
+### Accepted classification procedure — the redundancy test
+
+An element's Ornament status is tested against the semantic content
+**already established elsewhere in the same composition** (a heading, a
+label, alt text, or other upstream-declared meaning): if removing the
+element loses no information beyond what that already-declared content
+states, it is classified Ornament; if it carries information the
+declared content does not, it is not Ornament regardless of visual
+styling or position.
+
+This satisfies Track D's constraint without violating the upstream-
+semantic-meaning boundary: DAM is not deciding whether something has
+meaning in the abstract (option 3, rejected) — it is checking for
+redundancy against meaning the producer/upstream layer has already
+declared (option 2, an inferable classification over upstream intent).
+When no such upstream-declared content exists to compare against (e.g. an
+image with no accompanying text at all), the redundancy test cannot run,
+and the element's status should be represented as **ambiguous/low-
+confidence** rather than defaulted to either classification — consistent
+with the confidence/uncertainty handling already stated in the core
+specification, and satisfying Track D's requirement not to silently
+discard potentially meaningful content.
+
+### Outcome (Cycle 2)
+
+| Item | Disposition |
+|---|---|
+| Ornament as producer-declared / inferred / DAM-authored | **Resolved: inferred classification over upstream-declared content (option 2)**, never a DAM-authored semantic decision (option 3 rejected) |
+| Classification procedure | **Accepted: the redundancy test** against co-present, already-declared semantic content |
+| Cases with no comparable declared content | Represented as ambiguous/low-confidence, not silently classified either way |
+| Decorative-but-meaningful ambiguity (Phase 2 open question) | **Narrowed, not fully closed**: resolved wherever comparable declared text exists (as in the Starbucks case); still open when no such text exists to compare against |
+
+## Canonicalization (Cycle 2)
+
+Incorporated into `docs/design-abstraction-model-spec.md`: Ornament's
+entry now states the redundancy test as its classification procedure and
+the ambiguous/low-confidence fallback for cases with no comparable
+declared content.

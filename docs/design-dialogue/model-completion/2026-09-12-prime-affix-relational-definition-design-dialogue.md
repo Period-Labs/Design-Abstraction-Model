@@ -13,6 +13,9 @@ relations:
   - type: informed_by
     target: dam-struct-definition
     evidence: "Depends on Struct Proposal C (asymmetric reference/attachment relation) as the working test for role assignment."
+  - type: related_to
+    target: dam-model-completion-review-2026-09-12
+    evidence: "Amended per Finding 2 and Cycle 2 Track A using real observed examples."
 ---
 
 # DAM Prime/Affix Relational Definition Review
@@ -159,4 +162,111 @@ Pattern Library are (re)written:
    assignment is the common default, not an invariant, and may reverse
    under different communicative intent.
 
-Not yet written into any canonical document.
+Item 1 is superseded by the Cycle 2 amendment below. Items 2–3 stand.
+
+## Amendment (2026-09-12, Cycle 2 — Track A)
+
+The independent review (`2026-09-12-model-completion-review.md`,
+Finding 2) argued the literal stands-alone test is too strong as a
+definition-level invariant: many real Affixes are grammatically complete
+and independently readable, yet still function relationally as an Affix.
+`2026-09-12-cycle-2-work-order.md` Track A required testing this against
+**independently observed** examples, not constructed ones, across (1)
+literal independent meaningfulness, (2) referential dependence, (3)
+contextual completeness, (4) communicative-role asymmetry, (5) whether
+roles reverse under changed intent.
+
+### Observed examples
+
+- **Image + caption** — `https://en.wikipedia.org/wiki/Eiffel_Tower`
+  (fetched 2026-09-12). Caption 1: "Seen from the Champ de Mars, 2009" —
+  elliptical, not literally meaningful without the photo (fails test 1,
+  confirms the original criterion). Caption 2: "First drawing of the
+  Eiffel Tower by Maurice Koechlin including size comparison with other
+  Parisian landmarks such as Notre Dame de Paris, the Statue of Liberty,
+  and the Vendôme Column" — this is a **complete, independently meaningful
+  historical statement** even without seeing the drawing. It passes test 1
+  (literal meaningfulness) yet is unambiguously still an Affix (a caption)
+  to its image by every other test: it is referentially anchored to "the
+  drawing" as a specific object (test 2), it does not stand as its own
+  topic of the article (test 3 — it is contextually subordinate to the
+  image it describes), and it has no independent communicative role apart
+  from describing that specific image (test 4). **This is a real,
+  independently existing counterexample to the literal stands-alone test
+  as a sufficient definition** — exactly the failure mode Finding 2
+  predicted, now evidenced rather than asserted.
+- **Question + answer** — `https://en.wikipedia.org/wiki/Wikipedia:FAQ/Main`
+  (fetched 2026-09-12). "Can I rely on Wikipedia for advice on medical,
+  legal, financial, safety, and other critical issues?" → "In a word, no."
+  — fails test 1 outright ("In a word, no." is meaningless in isolation),
+  confirms the original criterion cleanly. "How do I edit a page?" →
+  "Editing most Wikipedia pages is easy! Simply click the 'Edit' tab at
+  the top of a Wikipedia page..." — this answer **restates enough of its
+  own subject** to be read and understood in isolation, again passing test
+  1 while still being unambiguously an answer (referentially and
+  contextually anchored to its specific question, tests 2–3). Confirms the
+  same failure mode as the Eiffel Tower case, from an unrelated source and
+  content type.
+- **Content + CTA** — `https://stripe.com` (fetched 2026-09-12). Hero
+  headline "事業成長を支える金融インフラ。決済から組込み型金融、エージェ
+  ンティックコマースまで、企業の収益最大化を支援。" (Prime) + CTA "始める"
+  (Affix). "始める" fails test 1 outright (meaningless alone: start what?).
+  This case does **not** falsify the original criterion — included to show
+  the failure mode is not universal, only for certain content types
+  (short, referentially bound Affixes like CTAs and one-line negations
+  fail to stand alone; longer descriptive Affixes like captions and FAQ
+  answers often do stand alone grammatically).
+- **Product + price (a "number + label" variant)** — `https://slack.com`
+  (fetched 2026-09-12) stats widget: "7 億" (number) + "1 日に送信される
+  メッセージ数" (label, "messages sent per day"). Test 1: neither side is
+  fully self-sufficient alone — "7 億" (700 million) is a bare quantity
+  with no stated referent; "1 日に送信されるメッセージ数" names a metric
+  category but asserts no actual value. **Neither passes literal
+  stands-alone-ness, yet together they form one fact.** This is a case the
+  original binary test cannot classify at all (neither "stands alone"),
+  which the refined criterion below resolves.
+
+### Refined invariant (accepted)
+
+The literal stands-alone/grammatical-completeness test is retained as a
+**heuristic signal**, not the definition. The definition is restated as
+**asymmetric reference/contextual dependence**: Affix is the role whose
+content is not a specific, self-sufficient unit of communication without
+the Prime supplying its referent or missing value — regardless of whether
+the Affix's wording happens to be grammatically complete on its own. Prime
+is the role that supplies that referent/value and anchors the pair's
+specific meaning.
+
+Applied to the Slack case: "1 日に送信されるメッセージ数" names the
+category but has no value without "7 億"; "7 億" has no referent without
+the category. Under literal stands-alone-ness neither qualifies as Prime.
+Under reference/contextual dependence, the label supplies the durable
+*frame* (what is being measured) and the number supplies the *specific
+value* that completes it for this instance — read as Prime = label,
+Affix = number, by analogy with Product-Price (name = durable identity,
+price = the specific attached value). This assignment is offered as the
+best fit found, not as a mechanically forced result — a case argued the
+other way would not be unreasonable, and this is recorded as evidence that
+role assignment can require judgment even under the refined criterion, not
+as a fully closed case.
+
+Role reversal under changed intent (test 5) was not newly tested against
+an observed example this cycle (the discount-banner case from Cycle 1
+remains a constructed illustration, not independently observed); this
+sub-question is carried forward unresolved rather than counted as tested.
+
+### Outcome (Cycle 2)
+
+| Item | Disposition |
+|---|---|
+| Literal stands-alone test as the sole definition | **Rejected.** Two independent real sources (Wikipedia image captions, Wikipedia FAQ answers) show grammatically complete, independently readable Affixes. |
+| Asymmetric reference/contextual dependence | **Accepted** as the definition; literal stands-alone-ness demoted to a heuristic signal, confirmed useful in the Stripe/CTA case but shown insufficient alone in the Eiffel Tower/FAQ cases. |
+| Slack number/label assignment | Resolved as Prime = label, Affix = number, but explicitly flagged as a judgment call, not a mechanical result |
+| Role reversal under changed intent | Not tested against real evidence this cycle; remains open |
+
+### Canonicalization (Cycle 2)
+
+Incorporated into `docs/design-abstraction-model-spec.md`: Prime/Affix's
+definition is restated using reference/contextual dependence, with the
+stands-alone test relabeled as a heuristic signal and the Eiffel
+Tower/Wikipedia-FAQ evidence cited as the reason for the change.

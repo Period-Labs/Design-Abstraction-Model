@@ -15,7 +15,10 @@ relations:
     evidence: "Uses the repository-audit finding (§7, §8) that Section has zero worked patterns and that the raw chat's Section/Field articulation is clearer than the current spec prose."
   - type: related_to
     target: dam-pattern-library
-    evidence: "Amended below after Phase 3 produced a worked multi-Field-per-Section example."
+    evidence: "Amended below after Phase 3 produced a worked multi-Field-per-Section example, later retracted."
+  - type: related_to
+    target: dam-model-completion-review-2026-09-12
+    evidence: "Amended per Finding 4 and Cycle 2 Track C; retracts the Phase 3 example as non-empirical."
 ---
 
 # DAM Section/Field Boundary Review
@@ -164,3 +167,92 @@ gap directly rather than treating it as fully resolved. Phase 5 should
 still weigh whether further pattern-gathering strengthens or undermines
 Section's independent justification before treating it as settled at the
 same confidence level as Field.
+
+## Amendment (2026-09-12, Cycle 2 — Track C): the Phase 3 example is retracted as empirical support
+
+The independent review (`2026-09-12-model-completion-review.md`,
+Finding 4) correctly identified that the Phase 3 "Company Section + Map
+Field" example was **constructed to satisfy the model**, not found in
+independently existing evidence. Per `2026-09-12-cycle-2-work-order.md`'s
+explicit rule, a constructed example "MUST NOT be counted as empirical
+evidence that a vocabulary concept recurs in real design practice." The
+Phase 3 upgrade above is therefore **retracted as empirical support**,
+though the text is left in place (struck through in effect, not deleted)
+so the retraction itself remains visible, per "history over overwrite."
+
+Track C required searching for independently observed examples across
+web/presentation/print showing: (a) one larger region containing multiple
+independently treated visual scopes; (b) a visual scope without an obvious
+semantic section; (c) semantic sections without distinct visual scopes.
+
+### Search results (real, with provenance)
+
+- **(c), confirmed**: Wikipedia articles (e.g.
+  `https://en.wikipedia.org/wiki/Eiffel_Tower`) have clear document-
+  semantic sections ("History," "Design," "Impact...") with **no
+  corresponding distinct visual-treatment scope** — every section shares
+  identical background, spacing, and typography. This is a real,
+  universally verifiable example of semantic Section existing with no
+  independent Field-level visual role.
+- **(a), not found**: `https://www.starbucks.com` (fetched 2026-09-12) was
+  checked directly and explicitly does **not** exhibit one shared
+  background/region containing multiple differently-treated Fields; its
+  promo blocks are "sequential blocks rather than unified sections with a
+  single background containing two visually distinct sub-areas" (direct
+  fetch result). A separate attempt to locate a real company "About
+  us"/"Access" page combining a text block and an embedded map under one
+  shared background (the same shape as the Phase 3 constructed example)
+  did not surface a citable, independently verified instance; general
+  web-design commentary confirms text+map "access" sections are a common
+  Japanese corporate-site convention, but no single real page was
+  independently confirmed to place them under one demonstrably shared
+  visual scope with internally differing Field treatment, as opposed to
+  simply being adjacent content in one ordinary Field.
+- **(b), not tested**: no independently observed candidate was found or
+  checked this cycle.
+
+### Disposition
+
+Two real, checked sources are consistent with the *opposite* of what
+Section's justification needs: Wikipedia demonstrates that semantic
+sections routinely carry no independent visual role at all, and Starbucks
+demonstrates that a real, high-traffic commercial site does not use the
+one-background/multiple-Field pattern Section's justification depends on.
+No independently observed positive case (a) was found despite a genuine
+search attempt across two rounds of queries and two direct page checks.
+
+Per Track C's explicit outcome options, and given the constructed example
+is no longer countable as evidence: **Section is demoted from "first-class
+DAM concept, evidenced" to "projection/document-mapping convenience."**
+Section is not deleted from the vocabulary — grouping Fields under a
+shared document landmark (e.g. an HTML `<section>`) remains a legitimate,
+useful thing to be able to say when mapping to a target — but it is no
+longer asserted to carry independent DAM-model invariants distinct from
+Field's. Its earlier "invariant" (a Section's boundary must be
+demonstrable independently of any one Field's boundary) is withdrawn as
+unevidenced.
+
+This does not merge Section into Field outright (Track C's most
+aggressive option) because the Wikipedia evidence shows the *reverse*
+direction genuinely occurs (a Section-level document boundary with no
+Field-level visual distinction) — that is still a real, useful thing to be
+able to represent for document/HTML-mapping purposes, even though it
+carries no additional DAM-relational content beyond "this groups these
+Fields under one document landmark."
+
+## Outcome (Cycle 2)
+
+| Item | Disposition |
+|---|---|
+| Phase 3 Company-Section/Map-Field example as empirical support | **Retracted** — constructed, not observed, per reviewer finding |
+| Search for a real one-background/multiple-Field example | Attempted, **not found** |
+| Real confirmation of semantic-section-without-visual-scope | **Found** (Wikipedia) — supports demoting, not strengthening, Section's independent status |
+| Real confirmation Starbucks lacks the pattern | **Found** — a second independent negative result |
+| Section's status | Demoted from "first-class concept, evidenced" to "projection/document-mapping convenience, not independently DAM-relational" |
+
+## Canonicalization (Cycle 2)
+
+Incorporated into `docs/design-abstraction-model-spec.md`: Section's
+entry is rewritten to state its demoted status and cite this amendment
+and the retraction, rather than presenting the withdrawn Phase 3 example
+as support.

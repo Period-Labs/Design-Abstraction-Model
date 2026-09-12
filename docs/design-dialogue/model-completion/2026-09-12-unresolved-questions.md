@@ -23,30 +23,43 @@ relations:
     target: dam-section-field-boundary
   - type: related_to
     target: dam-ornament-definition
+  - type: related_to
+    target: dam-model-completion-review-2026-09-12
 ---
 
 # DAM Model Completion — Unresolved Questions
 
-A consolidated list of every item the Phase 1–5 model-completion pass left
+A consolidated list of every item the model-completion pass left
 intentionally unresolved, why, and what would resolve it. Per the work
 order's completion criteria, these are stated with their reason for
 remaining open and the evidence that would close them — not silently
 marked solved.
 
+**Cycle 2 update (2026-09-12).** A falsification-oriented second cycle
+(`2026-09-12-cycle-2-work-order.md`, Tracks A–D) tested several of these
+items against independently observed real examples. Entries below are
+marked **(narrowed, Cycle 2)** or **(reframed, Cycle 2)** where evidence
+changed their status; entries with no such marker were not touched this
+cycle and remain exactly as before.
+
 ## Struct
 
-**Co-equal triads** (e.g. icon + number + label in a stat display) resist
-the binary-with-recursive-nesting rule: no principled way currently
-determines which two of the three elements nest inside the other.
+**Co-equal triads (narrowed, Cycle 2).** Two independently observed
+multi-element cases (a Slack stats widget; a Starbucks promo block) were
+tested and both resolved without needing an n-ary Struct — one via
+removing a redundant Ornament, one via order-based nesting. See
+`2026-09-12-struct-definition-design-dialogue.md`, Cycle 2 amendment. The
+question is downgraded from "a known boundary case resisting the model" to
+"a hypothetical case with zero observed instances found despite a genuine
+search."
 
-- Why open: only one example type has been examined; forcing a
-  decomposition without more evidence would be an arbitrary modeling
-  choice, not a finding.
-- What would resolve it: a wider sample of three--or-more-element cases
-  from the Pattern Library, checked for whether a consistent rule emerges
-  (e.g. nest by reading order, or by spatial containment) — or, if no rule
-  emerges, a deliberate model extension (§8 of the core spec) adding a
-  bounded n-ary case alongside the binary default.
+- Why still open: absence of a found instance is not proof no instance
+  exists.
+- What would resolve it: a real, independently existing composition with
+  three or more elements, no removable Ornament among them, and no natural
+  reading/sequential order — if found, it would constitute real n-ary
+  pressure per the decision procedure in
+  `docs/design-abstraction-model-spec.md` §1 (Struct).
 
 **Inference-sufficiency rule** ("removing either side changes what the
 remaining one communicates") is proposed but tested against only a
@@ -90,17 +103,29 @@ test suggests it behaves more like an asymmetric Struct-style relation
 
 ## Field / Section
 
-**Section's evidentiary weight**: raised from zero to one worked example
-in this pass (a shared-background Company Section containing a
-standard-width text Field and a full-bleed Map Field).
+**Section's evidentiary weight (reframed, Cycle 2).** The Phase 3 example
+that previously raised Section from zero to one worked example was
+constructed, not independently observed, and is retracted as empirical
+support (`2026-09-12-model-completion-review.md` Finding 4;
+`2026-09-12-section-field-boundary-design-dialogue.md`, Cycle 2
+amendment). A dedicated search (Wikipedia, Starbucks, plus general web
+search) found no real instance of the pattern Section's independent
+status depended on, and found confirming real evidence of the *opposite*
+pattern (semantic sections with no distinct visual scope, on Wikipedia).
+Section has been demoted in `docs/design-abstraction-model-spec.md` to a
+document/mapping convenience, not an independently DAM-relational
+concept — this is no longer an open question about Section's *status*, it
+is resolved (demoted). What remains open is narrower:
 
-- Why open: one example is a substantially lower evidentiary bar than the
-  rest of the vocabulary, which has 6–10 examples each.
-- What would resolve it: actively collecting further independent
-  multi-Field-per-Section examples across different site/target types; if
-  none are found after deliberate search, reconsider whether Section
-  should be merged into Field or demoted to a document/HTML-mapping
-  convenience rather than a first-class DAM concept.
+- Why open: it is not established whether the demoted, weaker form of
+  Section (grouping-only, no independent invariant) is itself sufficient/
+  necessary, or whether Section should be removed entirely and represented
+  purely as an implementation-mapping detail with no DAM vocabulary entry
+  at all.
+- What would resolve it: evidence either way — a real case where the
+  grouping-only Section is doing useful work that Field alone cannot
+  represent, or continued failure to find one, which would support full
+  removal.
 
 **Whether "Space" (the dropped top-level concept found in the raw origin
 conversation and in `DAM_Design_History_Draft.md`'s own open-questions
@@ -120,20 +145,25 @@ broader idea rather than a fully independent concept.
 
 ## Ornament
 
-**Decorative-but-meaningful content** (e.g. a background photo that is
-itself informative in some contexts, such as proof of a physical
-location): content type alone cannot decide Ornament status; it depends on
-authorial/communicative intent.
+**Decorative-but-meaningful content (narrowed, Cycle 2).** A real test
+case (a Starbucks promo photo styled like a decorative hero image but
+carrying product information no surrounding text stated) was resolved
+using the redundancy test: check the element against already-declared
+content elsewhere in the composition; classify Ornament only if nothing is
+lost by removing it. See
+`2026-09-12-ornament-definition-design-dialogue.md`, Cycle 2 amendment.
+This closes the case wherever comparable declared content exists to test
+against. What remains open is narrower:
 
-- Why open: DAM currently has no mechanism for a producer to declare
-  intent explicitly for this kind of case (contrast with
-  `dam_docs/docs/presentation-projection-handoff.md`, where BMI/WRI can at
-  least mark claim-level semantic roles for text content — no equivalent
-  currently exists for images/media crossing the Ornament boundary).
+- Why open: the redundancy test cannot run when there is no comparable
+  declared content at all (e.g. an image with no accompanying text,
+  heading, or alt text to compare against) — that case still depends on
+  authorial/communicative intent with no inspectable signal.
 - What would resolve it: deciding whether DAM should accept an explicit
-  producer-supplied intent flag for this class of ambiguous media, as a
-  model extension, or whether it should remain a per-instance human/AI
-  judgment call recorded case-by-case in the Pattern Library.
+  producer-supplied intent flag for this narrower remaining class of
+  media-with-no-comparable-text, or whether it should remain represented
+  as ambiguous/low-confidence indefinitely (already the specified fallback
+  in `docs/design-abstraction-model-spec.md` §6).
 
 ## Cross-cutting
 

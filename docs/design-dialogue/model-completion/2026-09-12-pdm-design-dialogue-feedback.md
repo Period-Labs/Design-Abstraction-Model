@@ -12,6 +12,8 @@ owners:
 relations:
   - type: related_to
     target: dam-model-completion-repository-audit
+  - type: related_to
+    target: dam-model-completion-review-2026-09-12
 provisional:
   proposed_type: process-feedback
   reason: >-
@@ -126,3 +128,36 @@ or Open Question based on this exercise — the spec's existing approach
 concrete improvements are suggested above (relation-kind symmetry for
 `provisional.unknown`; a possible lightweight evidence-corpus type) as
 targeted refinements, not architectural changes.
+
+## Addendum (2026-09-12, Cycle 2)
+
+A second, independent review (`2026-09-12-model-completion-review.md`)
+and a falsification-oriented Cycle 2
+(`2026-09-12-cycle-2-work-order.md`) exercised `design.dialogue`'s update
+mechanism directly, rather than its initial-authoring mechanism: four
+already-`active` Cycle 1 dialogues (Struct, Prime/Affix, Section/Field,
+Ornament) were revised via an `## Amendment (...)` section appended to
+each, rather than superseded by new documents. This matches the spec's
+own guidance that "completion of a design question does not require
+archiving the dialogue" and that update is triggered by "a contradiction
+with authoritative documentation is discovered" / "an outcome changes
+disposition."
+
+**This worked well and is worth confirming as the intended pattern**: it
+kept each concept's full reasoning history (original proposals, the first
+resolution, the reviewer's challenge, and the revised resolution) in one
+place, in chronological order, rather than scattering a concept's history
+across multiple documents or forcing a confusing rename/supersession of a
+document that was never wrong in its own terms — it was reasonably
+concluded, then genuinely falsified by better evidence later. One of the
+four amendments (Section/Field) needed to **retract a prior finding
+entirely** (a constructed example that had been miscounted as empirical
+support) rather than merely add to it; the amendment pattern handled a full
+retraction gracefully by leaving the original text in place with an
+explicit correction, rather than requiring deletion or a new document.
+
+No new friction was found beyond the two items already reported. This
+addendum reinforces, rather than changes, the original verdict: no new
+DocumentType is needed, and `design.dialogue`'s amendment-based update
+path is a good fit for exactly the kind of "review challenges an
+accepted outcome" cycle this project just went through.

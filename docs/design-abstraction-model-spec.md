@@ -26,6 +26,10 @@ relations:
     target: dam-cross-layer-responsibility
   - type: related_to
     target: dam-pattern-library
+  - type: related_to
+    target: dam-model-completion-review-2026-09-12
+  - type: related_to
+    target: dam-model-completion-unresolved-questions
 ---
 
 # Design Abstraction Model — Core Specification
@@ -38,10 +42,20 @@ evidence per
 `docs/design-dialogue/model-completion/2026-09-12-repository-audit-design-dialogue.md`.
 
 Every normative statement below traces to an accepted Outcome in one of
-the Phase 2/3 Design Dialogues listed in this document's `relations`. Where
+the Design Dialogues listed in this document's `relations`. Where
 something remains genuinely unresolved, it is stated as unresolved here,
 not silently decided — full detail is in
 `docs/design-dialogue/model-completion/2026-09-12-unresolved-questions.md`.
+
+**Cycle 2 update (2026-09-12).** An independent review
+(`2026-09-12-model-completion-review.md`) and a falsification-oriented
+second cycle
+(`2026-09-12-cycle-2-work-order.md`, Tracks A–D) tested four Cycle 1
+points against independently observed real examples (not hypothetical
+ones constructed for DAM). Four sections below (Prime/Affix, Struct,
+Section, Ornament) were revised as a result; each carries a "(Cycle 2)"
+note citing the amended Design Dialogue and the real evidence behind the
+change.
 
 ## Purpose
 
@@ -72,9 +86,26 @@ and is illustrative only — it is never part of the definition.
 #### Struct
 
 **Definition.** An asymmetric two-role relation between a Prime and an
-Affix. The Affix does not stand alone as independently meaningful content
-without the Prime; the Prime does stand alone. Either role's content may
-itself be a nested Struct, a Stack, or a group of elements.
+Affix. The Affix's content is not a specific, self-sufficient unit of
+communication without the Prime supplying its referent or missing value;
+the Prime supplies that referent and anchors the pair's specific meaning.
+Either role's content may itself be a nested Struct, a Stack, or a group
+of elements. *(Cycle 2: this replaces the literal "stands-alone" wording
+— see Prime/Affix, below.)*
+
+**Multi-element decision procedure (Cycle 2).** When more than two
+elements appear to participate in one composition: (1) test whether any
+element is classifiable as Ornament by the redundancy test (below) —
+remove it from consideration if so; (2) for the remaining elements, if a
+natural reading/sequential order exists, nest by that order (outermost
+first); (3) only a case with no removable Ornament, no natural order, and
+no principled nested decomposition constitutes real pressure toward an
+n-ary extension. No independently observed example has reached step 3 as
+of this cycle — see
+`2026-09-12-struct-definition-design-dialogue.md`, Cycle 2 amendment, for
+the two real cases (a Slack stats widget, a Starbucks promo block) that
+resolved at steps 1 and 2 respectively. The "co-equal triad" is therefore
+a hypothetical, not a confirmed boundary case.
 
 **Projection example.** `<figure class="struct"><img class="prime">
 <figcaption class="affix">…</figcaption></figure>`. The HTML tag choice
@@ -82,13 +113,25 @@ follows document semantics; it is not what makes something a Struct.
 
 #### Prime / Affix
 
-**Definition.** Prime and Affix are Struct's two roles. Role assignment is
-determined by which side remains independently meaningful when isolated
-(Prime) versus which side does not (Affix) — the **stands-alone test**.
+**Definition (Cycle 2).** Prime and Affix are Struct's two roles,
+distinguished by **asymmetric reference/contextual dependence**: Affix is
+the role whose content is not a specific, self-sufficient communicative
+unit without the Prime; Prime is the role that supplies the missing
+referent or value. Literal grammatical stand-alone-ness is a **heuristic
+signal only**, not the definition — real examples (a Wikipedia image
+caption that is a complete historical sentence; a Wikipedia FAQ answer
+that restates its own subject) show a grammatically complete,
+independently readable Affix is common, not exceptional. See
+`2026-09-12-prime-affix-relational-definition-design-dialogue.md`, Cycle 2
+amendment, for the evidence.
+
 Role assignment is per-instance and per-communicative-intent, not fixed by
 content type or pattern name; the same content-type pairing (e.g. a
 product name and a price) can take either assignment depending on what the
-composition is actually communicating.
+composition is actually communicating. Some real cases require a judgment
+call even under this refined test (e.g. a bare statistic and its category
+label, neither of which is fully self-sufficient alone) — this is
+recorded as expected, not as a defect.
 
 **Non-responsibility.** Visual weight (size, color, boldness) is not a
 reliable signal of which side is Prime, and MUST NOT be used as a primary
@@ -123,22 +166,30 @@ with at least one presentation rule in force, still qualifies.
 **Projection example.** A `div`/`section` element carrying a scoped class;
 the tag choice is not definitional.
 
-#### Section
+#### Section (demoted, Cycle 2)
 
-**Definition.** An optional outer grouping used when a document-level
-context boundary (typically a shared background or whitespace band) does
-not coincide one-to-one with a single Field's presentation-rule scope. A
-Section may contain one or more Fields. When a page's semantic division and
-visual-treatment scope coincide 1:1 (the common case), Section and Field
-boundaries coincide and only one wrapping level is materially observable —
-this is expected, not an error.
+**Definition.** A document/mapping-level convenience for grouping one or
+more Fields under a shared document landmark (typically corresponding to
+an HTML `<section>` or an equivalent target-specific landmark). Section is
+**not** asserted to carry independent DAM-relational invariants beyond
+this grouping — its earlier status as an evidenced first-class concept is
+withdrawn.
 
-**Evidentiary note.** Section currently rests on one worked example (a
-shared-background area containing a standard-width text Field and a
-full-bleed Map Field —
-`docs/design-abstraction-model-pattern-library.md`). It is retained as a
-first-class concept on that basis, but with lower confidence than the rest
-of the vocabulary; see the unresolved-questions record.
+**Evidentiary note (Cycle 2).** The Phase 3 "Company Section + Map Field"
+example that previously supported Section's independent status was
+**constructed to fit the model, not independently observed**, per
+`2026-09-12-model-completion-review.md` Finding 4. A dedicated Cycle 2
+search for a real instance of one shared visual scope containing multiple
+differently-treated Fields did not find one (two real sites were checked
+directly: Wikipedia, Starbucks). Wikipedia instead confirms the opposite
+pattern independently and clearly: real document-semantic sections
+routinely carry **no** distinct visual-treatment scope at all. See
+`2026-09-12-section-field-boundary-design-dialogue.md`, Cycle 2 amendment,
+for full evidence and provenance. Section is retained in the vocabulary
+because the Wikipedia-confirmed direction (semantic grouping without a
+distinct visual role) is real and useful to represent, not because the
+original justification (a Section spanning multiple visually distinct
+Fields) was confirmed — it was not.
 
 **Projection example.** `<section>` where document semantics support it;
 tag name alone does not establish DAM Section status.
@@ -155,6 +206,23 @@ element.
 reliable consequence and inference signal of Ornament status, but is not
 Ornament's definition.
 
+**Classification procedure — the redundancy test (Cycle 2).** Test an
+element against the semantic content already established elsewhere in the
+same composition (a heading, label, alt text, or other upstream-declared
+meaning). If removing the element loses no information beyond what that
+already-declared content states, classify it Ornament. If it carries
+information the declared content does not, it is not Ornament, regardless
+of visual styling or position. When no comparable declared content exists
+to test against, represent the element's status as ambiguous/low-
+confidence (§6) rather than defaulting to either classification. This
+keeps Ornament an *inferred classification over upstream-declared
+content*, never a DAM-authored decision about whether something has
+meaning in the abstract. See
+`2026-09-12-ornament-definition-design-dialogue.md`, Cycle 2 amendment,
+for the real examples (a Slack icon correctly classified Ornament; a
+Starbucks promo photo correctly classified as meaningful despite
+decorative styling) that produced this procedure.
+
 **Projection example.** `aside`, `aria-hidden="true"`, or an equivalent
 non-web signal (e.g. a "decorative" flag in a target renderer's object
 model).
@@ -163,31 +231,42 @@ model).
 
 - Every Struct instance has exactly one Prime and one Affix at a given
   level of composition; deeper structure is expressed by nesting a Struct,
-  Stack, or group inside a role, not by adding a third role at the same
-  level.
-- An Affix's meaning is incomplete or referentially void in isolation from
-  its Prime; a Prime's meaning is not.
+  Stack, or group inside a role (using the multi-element decision
+  procedure, §1), not by adding a third role at the same level.
+- An Affix's content is not a specific, self-sufficient communicative unit
+  in isolation from its Prime; a Prime's content is (Cycle 2: reference/
+  contextual dependence, not literal stand-alone-ness — §1).
 - A Stack has at least two members occupying equivalent positions in a
   collection; content homogeneity across members is not required.
 - A Field defines at least one presentation-rule scope.
 - An Ornament carries no content-graph meaning and therefore has no
-  Prime/Affix or Stack role.
+  Prime/Affix or Stack role, determined by the redundancy test (§1) against
+  co-present declared content.
+- (Withdrawn, Cycle 2) Section no longer carries an independent invariant
+  of its own; it is a grouping convenience over Fields (§1, Section).
 
 ### 3. Essential distinctions
 
 - **Struct vs. proximity/grouping/layout**: co-location alone (two adjacent
   paragraphs with no dependency between them) is not Struct. Struct
-  requires the asymmetric stands-alone relation described above.
+  requires the asymmetric reference/contextual-dependence relation
+  described above.
 - **Struct vs. a heading labeling a collection**: a heading that
   introduces a Stack (e.g. an `h2` above several independent `h3` items)
   is not in a Struct relation with any one member of that Stack.
-- **Stack vs. Struct at cardinality two**: resolved by the stands-alone
-  test applied between the two members themselves (§1, Stack).
-- **Field vs. Section**: Field owns the presentation-rule scope; Section
-  owns an outer document-level/background boundary that may span more than
-  one Field. They coincide in the common case.
-- **Ornament vs. meaningful content that merely looks decorative**: intent-
-  dependent, not resolved by content type alone (see unresolved questions).
+- **Stack vs. Struct at cardinality two**: resolved by applying the
+  reference/contextual-dependence test between the two members themselves
+  (§1, Stack); if both are self-sufficient relative to each other, Stack;
+  if one depends on the other, Struct.
+- **Field vs. Section (Cycle 2)**: Field owns the presentation-rule scope
+  and carries DAM-relational meaning; Section is a document/mapping
+  convenience for grouping Fields and does not, on current evidence, carry
+  independent DAM-relational meaning of its own (§1, Section).
+- **Ornament vs. meaningful content that merely looks decorative**:
+  resolved by the redundancy test (§1, Ornament) against co-present
+  declared content where such content exists; genuinely intent-dependent
+  and unresolved only when no comparable declared content exists to test
+  against (see unresolved questions).
 
 ### 4. Non-responsibility (what DAM deliberately does not model)
 
@@ -218,11 +297,15 @@ plausibly fits more than one classification depending on intent, is
 represented explicitly as **unclassified/ambiguous**, with the specific
 tension recorded (e.g. in the Pattern Library's Boundary cases field or a
 Design Dialogue), rather than forced into the nearest available category.
-Standing examples currently held in this state: a co-equal three-element
-group that resists a principled binary decomposition into Struct roles; a
-Japanese-title/English-title pair where the stands-alone test does not
-clearly favor either side; content that is positioned like an Ornament but
-may carry real meaning depending on authorial intent.
+Standing examples currently held in this state: a co-equal, unordered,
+all-meaningful three-element group with no removable Ornament and no
+natural nesting order — hypothetical as of Cycle 2, since no independently
+observed instance has been found (§1, Struct); a Japanese-title/English-
+title pair where the reference-dependence test does not clearly favor
+either side; content positioned like an Ornament with no comparable
+declared content available to run the redundancy test against (§1,
+Ornament) — when comparable declared content exists, this case is now
+resolved, not ambiguous.
 
 ### 6. Confidence / uncertainty representation
 

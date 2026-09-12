@@ -13,6 +13,9 @@ relations:
   - type: informed_by
     target: dam-model-completion-repository-audit
     evidence: "Uses the Struct binary-vs-relational finding (§2) and nested-Struct finding (§4) as starting evidence."
+  - type: related_to
+    target: dam-model-completion-review-2026-09-12
+    evidence: "Amended per Finding 3 and Cycle 2 Track B using real observed examples."
 ---
 
 # DAM Struct Definition Review
@@ -198,12 +201,97 @@ counterexample from Proposal A and the anti-pattern cases in
 
 ## Canonicalization
 
-Pending. To be incorporated into the Phase 5 canonical DAM specification
-as: (1) Struct's definition restated as "an asymmetric two-role relation
-(Prime, Affix), each role's content itself possibly a nested Struct,
-Stack, or group"; (2) the co-equal-triad boundary case documented as an
-explicitly unresolved/ambiguous case rather than omitted; (3) the
-inference-sufficiency rule held as proposed pending Phase 3 validation, not
-canonicalized until then. Not yet written into any canonical document —
-`specification.md` under `dam_docs/` remains legacy/evidentiary per the
-repository-audit Design Dialogue and is not edited by this document.
+Superseded, for the co-equal-triad question only, by the Cycle 2
+amendment below. Otherwise: incorporated into the Phase 5 canonical DAM
+specification as: (1) Struct's definition restated as "an asymmetric
+two-role relation (Prime, Affix), each role's content itself possibly a
+nested Struct, Stack, or group"; (3) the inference-sufficiency rule held
+as proposed pending Phase 3 validation. `specification.md` under
+`dam_docs/` remains legacy/evidentiary per the repository-audit Design
+Dialogue and is not edited by this document.
+
+## Amendment (2026-09-12, Cycle 2 — Track B)
+
+The independent review
+(`2026-09-12-model-completion-review.md`, Finding 3) found the co-equal
+triad concern premature: a triad may be a non-Struct composition, a Stack,
+a principled nested binary decomposition, or a Field-level grouping,
+without requiring an n-ary Struct. `2026-09-12-cycle-2-work-order.md`
+Track B required testing this against **independently observed**
+three-or-more-element compositions, not constructed ones, in a fixed
+order: (1) no Struct at all; (2) Stack; (3) principled nested binary
+decomposition; (4) composition/grouping outside current scope; (5) only
+if all else fails, n-ary pressure.
+
+### Observed example 1 — Slack homepage stats widget
+
+Source: `https://slack.com` (fetched 2026-09-12), the "何百万もの皆さまに
+愛される Slack" section. Three items, each an icon plus a number plus a
+label, e.g. "7 億" (700 million) with label "1 日に送信されるメッセージ数"
+(messages sent per day) and a distinct icon.
+
+Applying the test order: is there a Struct between the number and the
+label? Yes (see the Prime/Affix amendment). Is the icon a third Struct
+role, forcing n-ary pressure? Tested against the redundancy criterion from
+the Ornament amendment: the icon adds no information the number+label
+pair doesn't already state — it is classified Ornament, not a Struct
+role. **Once the Ornament is set aside, the remaining relation is an
+ordinary binary Struct (number, label).** No n-ary structure was actually
+present; the apparent triad was a binary Struct plus an Ornament.
+
+### Observed example 2 — Starbucks homepage promo blocks
+
+Source: `https://www.starbucks.com` (fetched 2026-09-12). Repeated promo
+units, each: a full-width image, a heading, descriptive text, and a CTA
+link (e.g. an image of "Four fall drinks on a table" with heading "Fall is
+here. Cue the hits."). Four elements, not two.
+
+Applying the test order: a heading+description Struct is clearly present
+(title-description). Testing whether the CTA and image can join this
+through **principled nested binary decomposition** rather than being
+forced into one flat n-ary relation: the four elements have a natural,
+unambiguous reading/visual order (image, then heading, then description,
+then CTA). Nesting by that order — outermost Prime = image, its Affix =
+{Prime = heading, Affix = {Prime = description, Affix = CTA}}, or an
+equivalent order-consistent nesting — requires no arbitrary choice,
+because the order itself is externally given by the composition, not
+invented to make the model fit.
+
+This produces a general, evidence-based refinement, not just a resolution
+of one case: when a multi-element case has a natural reading/sequential
+order, that order supplies a non-arbitrary nesting rule, resolving the
+"arbitrary nesting choice" objection raised in Cycle 1 for at least this
+class of case.
+
+### Refined decision procedure (accepted)
+
+1. Remove any element classifiable as Ornament by the redundancy test
+   first (see the Ornament amendment) — this alone resolved the Slack
+   case.
+2. For the remaining elements, if a natural reading/sequential order
+   exists, nest by that order — this resolved the Starbucks case.
+3. Only a case with no removable Ornament, no natural order, and no
+   principled nested decomposition would constitute real n-ary pressure.
+
+**No observed example collected in this cycle reached step 3.** The
+original hypothetical co-equal triad (icon + number + label with no
+inherent reading order and no Ornament candidate) remains a **logically
+possible** open case, but this cycle did not find a real, independently
+existing instance of it — the closest real candidates all resolved at
+step 1 or step 2.
+
+### Outcome (Cycle 2)
+
+| Item | Disposition |
+|---|---|
+| Co-equal triad as evidence against binary Struct | **Rejected as currently unsupported.** Two independently observed multi-element cases both resolved without n-ary structure, via Ornament-removal and order-based nesting respectively. |
+| Struct's binary invariant | Retained; burden of proof (Track B) unmet |
+| Nesting rule | Refined: order-based nesting is non-arbitrary when a reading/sequential order exists |
+| True co-equal, unordered, all-meaningful triad | Still logically coherent, but downgraded from "known boundary case" to "hypothetical case pending a real instance" — zero observed instances found |
+
+### Canonicalization (Cycle 2)
+
+Incorporated into `docs/design-abstraction-model-spec.md`: the Struct
+section now states the Ornament-first, then order-based-nesting decision
+procedure, and the co-equal-triad case is restated as hypothetical/
+unobserved rather than a standing known boundary case.
