@@ -6,7 +6,7 @@ slug: dam-core-spec
 type: specification.core
 status: active
 created_at: 2026-09-12
-updated_at: 2026-09-12
+updated_at: 2026-10-03
 owners:
   - period-labs
 relations:
@@ -30,6 +30,8 @@ relations:
     target: dam-model-completion-review-2026-09-12
   - type: related_to
     target: dam-model-completion-unresolved-questions
+  - type: related_to
+    target: dam-intent-expression-realization-model-2026-10-03
 ---
 
 # Design Abstraction Model — Core Specification
@@ -62,18 +64,24 @@ change.
 DAM abstracts recurring design structures and relations that exist prior
 to, and independently of, any single implementation projection (HTML/CSS,
 print, presentation slides, native UI). It gives humans and AI a shared
-vocabulary for design intent that survives translation across targets.
+vocabulary for relations, Intent, and Expression that can survive
+translation across targets without collapsing them into implementation
+details.
 
 ## Scope
 
 In scope: the relational vocabulary (Section, Field, Struct, Prime, Affix,
-Stack, Ornament), the invariants and distinctions that define them, the
-responsibility boundary between DAM and its projections, and the criteria
-for extending the model versus merely adding evidence to it.
+Stack, Ornament), the invariants and distinctions that define them,
+Intent and Expression framing, the conceptual Realization boundary between
+Expression and perception, the responsibility boundary between DAM and its
+projections, and the criteria for extending the model versus merely adding
+evidence to it.
 
-Out of scope, by design (see "Non-responsibility" below): content
-meaning/authorship, visual styling values, layout/arrangement mechanics,
-and target-specific rendering.
+Target-specific layout mechanics, visual styling values, rendering,
+device behavior, and physical/sensory realization remain outside the
+relational Core. Their existence is nevertheless preserved by the
+Expression–Realization model and MAY be operationally collapsed into a
+Realization Black Box (see §4 and §5).
 
 ## Requirements
 
@@ -214,7 +222,7 @@ already-declared content states, classify it Ornament. If it carries
 information the declared content does not, it is not Ornament, regardless
 of visual styling or position. When no comparable declared content exists
 to test against, represent the element's status as ambiguous/low-
-confidence (§6) rather than defaulting to either classification. This
+confidence (§7) rather than defaulting to either classification. This
 keeps Ornament an *inferred classification over upstream-declared
 content*, never a DAM-authored decision about whether something has
 meaning in the abstract. See
@@ -268,9 +276,86 @@ model).
   and unresolved only when no comparable declared content exists to test
   against (see unresolved questions).
 
-### 4. Non-responsibility (what DAM deliberately does not model)
+### 4. Intent / Expression / Realization model
 
-Owned outside DAM, per the six-layer responsibility model
+This section defines the framing between DAM relations and their eventual
+perception. The detailed rationale and accepted examples are recorded in
+`docs/design-dialogue/2026-10-03-intent-expression-realization-model.md`.
+
+The general relationship is:
+
+```text
+                         Intent
+                           │
+                 Context / Constraint
+                           │
+                           ▼
+               Structure / Relation
+                           │
+                           ▼
+             Expression Specification
+                           │
+                           ▼
+              Realization Black Box
+                           │
+                           ▼
+                Perceptual Input
+                           │
+                           ▼
+                 Observer / Sensor
+                           │
+                           ▼
+              Perceived Expression
+```
+
+**Intent.** Intent records why an Expression is sought or what should be
+preserved through projection. Intent is deliberately broader than
+"Design Intent": it may originate in information structure, cognition,
+business purpose, interaction need, accessibility, content relation, or
+design judgment. Intent is an optional but first-class input, not a
+mandatory sequential stage. DAM MUST NOT invent an Intent merely to
+explain an observed Expression.
+
+**Expression Specification.** An Expression Specification states what
+perceptual relation or quality is to be produced without prematurely
+fixing an implementation mechanism. For example, `horizontal` can be an
+Expression value describing a spatial relation relative to a presentation
+surface; it is neither an Intent nor equivalent to CSS
+`flex-direction: row`.
+
+**Observer / Sensor.** Expression is relative to a means of sensing or
+observing it. Human visual perception is a common profile, not a universal
+assumption. Visual, auditory, haptic, assistive-technology, machine, and
+other observation modes MAY be represented where material.
+
+**Realization.** Realization is the process by which an Expression
+Specification becomes input available to an Observer / Sensor. It may
+contain design-system values, Skin values, library or implementation
+adapters, implementation specifications, renderers, device realization,
+and physical phenomena. These stages are not required to have identical
+shape across targets.
+
+**Perceived Expression.** Perceived Expression is the expression available
+to and interpreted through the target sensing/perceptual system after
+Realization. DAM does not currently require a complete cognitive model
+beyond this boundary.
+
+**Realization Black Box.** Narrow-scope design work MAY treat Realization
+internals as a black box. This is an operational abstraction boundary, not
+an assertion that the contained implementation, device, physical, or
+sensory stages do not exist. The black box MAY be opened when required for
+accessibility, color reproduction, print, calibration, device differences,
+VR/spatial media, auditory/haptic output, or perceptual-failure analysis.
+
+The same Intent MAY yield different Expressions under different Context
+or Constraints, and an Expression MAY exist when its Intent is unknown,
+implicit, habitual, inherited, or simply unrecorded. A responsive change
+from one Expression to another can therefore be valid when the governing
+Intent is preserved.
+
+### 5. Non-responsibility (what DAM relational Core deliberately does not model)
+
+Owned outside DAM's relational Core, per the six-layer responsibility model
 (`docs/design-dialogue/model-completion/2026-09-12-cross-layer-responsibility-design-dialogue.md`):
 
 1. **Semantic content meaning** — produced upstream (a document author, a
@@ -286,11 +371,16 @@ Owned outside DAM, per the six-layer responsibility model
 4. **Implementation mapping** — concrete HTML tags, ARIA attributes, CSS
    classes, or non-web target primitives (slide shapes, print blocks).
 
-DAM's own layer is design relation (Struct, Stack, Ornament) and
-composition/scope (Field, Section). A responsibility is not DAM's merely
-because HTML/CSS happens to be able to express it.
+DAM's relational Core owns design relation (Struct, Stack, Ornament) and
+composition/scope (Field, Section). A responsibility is not part of that
+relational Core merely because HTML/CSS happens to be able to express it.
 
-### 5. Ambiguity representation
+The Expression–Realization framing in §4 does not transfer ownership of
+all downstream mechanics into the relational Core. Instead, it preserves
+their conceptual place in the complete model while allowing practical DAM
+usage to black-box them.
+
+### 6. Ambiguity representation
 
 A case that does not cleanly satisfy any concept's invariants, or that
 plausibly fits more than one classification depending on intent, is
@@ -307,7 +397,7 @@ declared content available to run the redundancy test against (§1,
 Ornament) — when comparable declared content exists, this case is now
 resolved, not ambiguous.
 
-### 6. Confidence / uncertainty representation
+### 7. Confidence / uncertainty representation
 
 Confidence is not a DAM concept in its own right; it is a property
 attached to an assignment at the design-relation, composition/scope, or
@@ -320,7 +410,7 @@ convention already used for AI-driven mapping in
 `dam_docs/docs/ai-mapping.md` (retained legacy evidence) without changing
 its shape.
 
-### 7. Projection principles (HTML/CSS and beyond)
+### 8. Projection principles (HTML/CSS and beyond)
 
 DAM concepts are defined without reference to any single target format.
 An HTML/CSS example accompanying a definition is illustrative, never
@@ -333,7 +423,7 @@ DAM to sit upstream of `Period-Labs/Business-Model-Insight`'s Presentation
 Projection contract (`dam_docs/docs/presentation-projection-handoff.md`)
 without being redefined per target.
 
-### 8. New instance vs. new pattern vs. model extension
+### 9. New instance vs. new pattern vs. model extension
 
 Given a new case to classify:
 
@@ -349,12 +439,12 @@ Given a new case to classify:
    vocabulary without violating an established invariant (for example,
    requiring more than one Prime at a single level, or requiring an
    arbitrary, non-principled nesting choice, as with the co-equal-triad
-   boundary case in §5). This requires a new Design Dialogue proposing a
+   boundary case in §6). This requires a new Design Dialogue proposing a
    vocabulary or invariant change, reviewed with the same discipline used
    in Phase 2, before being canonicalized into this document.
 
 A case in category 3 that has not yet been resolved is recorded as
-**unclassified/ambiguous** per §5, not forced into category 1 or 2 for the
+**unclassified/ambiguous** per §6, not forced into category 1 or 2 for the
 sake of appearing complete.
 
 ## Unresolved matters
