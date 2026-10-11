@@ -52,12 +52,12 @@ field:
 context:
   projection: screen
   usage: personal
-  interaction: pointer
+  input_mode: pointer
+  handling: unknown
   geometry: responsive-viewport
-intent:
-  - preserve-overview
+intent: null  # Observed CSS does not establish any intention.
 expression:
-  width_role: wide
+  width_role: wide  # Proposed FANIKA project convention, not a DAM Core value.
   width_behavior: fluid-with-maximum
 realization:
   profile: fanika
@@ -71,7 +71,8 @@ Here, `wide` identifies a **role/quality of the intended expression**, not the p
 The above dimensions are **orthogonal**:
 - `projection`: screen / print / spatial, etc.
 - `usage`: personal / shared / public, where useful.
-- `interaction`: handheld / touch / pointer / keyboard, where useful.
+- `input_mode`: touch / pointer / keyboard, where useful (potentially multiple modes).
+- `handling`: handheld / fixed / other, only if supported by context evidence; it is not an input method.
 - `geometry`: actual available viewport/container dimensions, orientation and restrictions.
 
 Examples such as `@projection screen`, `@personal-device-screen`, `@handheld-device-screen`, and `@mobile-device-screen` must not automatically be treated as a mutually exclusive four-way enumeration or as a strict single-inheritance chain. Multiple attributes can hold simultaneously. They are also not sufficient alone to determine a width; the Field's content and Intent matter.
@@ -92,6 +93,8 @@ Examples such as `@projection screen`, `@personal-device-screen`, `@handheld-dev
 ## Alternative and risks
 
 Simply replacing 1180px with 1080px would conflate classification and value selection; it may change accepted layout without a reason. Conversely, keeping arbitrary per-page numbers without roles makes cross-screen consistency untraceable.
+
+The initial FANIKA tokens currently mix a relative width adjective (`standard`, `wide`) with screen/purpose labels (`profile`, `workspace`). These do not yet demonstrate a reusable, medium-independent width-role taxonomy. Until supported by actual content and context evidence, treat them as *project-local token identifiers*, not fixed universal Expression values or a validated role-to-width algorithm.
 
 A risk of role naming is overgeneralizing a project-specific width into an apparently universal standard. The mapping must record provenance, status (observed, provisional, reviewed), and affected scopes. Do not invent an Intent to justify inherited CSS. If a role is not clearly classifiable, record it as unclassified and collect evidence.
 
