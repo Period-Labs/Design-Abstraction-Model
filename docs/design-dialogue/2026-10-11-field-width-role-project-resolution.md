@@ -32,7 +32,7 @@ In `ELYSION-Co/fanika`, the source uses:
 - A common content max-width of 1080 CSS px.
 - A Creator child management shell max-width of 1180 CSS px.
 - A public profile content column max-width of 1120 CSS px.
-- A post creation/list working area max-width of 960 CSS px.
+- A post creation/list working area max-width of **960 CSS px in QA** (`qa/yano-feedback-20261009`); the separately integrated older post-form layout retains **980 CSS px in Integration** (`integration/ui-recovery-20261007`). These are project/branch context differences, not DAM Core values.
 
 The available evidence does **not** establish that these numbers were obtained from viewing angle, vision thresholds, Full HD, or an ergonomics study. Values are provisional existing implementation facts, not normative dimensional choices.
 
@@ -108,4 +108,4 @@ Before any canonical DAM extension:
 3. Check that role mapping explains the cases without encoding a numeric CSS value or hard-coding a device taxonomy into DAM Core.
 4. Review in a Design Dialogue and record an explicit accepted/rejected outcome; do not silently upgrade this proposed document.
 
-The Fanika migration is a real-world test of the separation, not proof of the new numerical values.
+The Fanika migration is a real-world test of the separation, not proof of the new numerical values. The independently documented model audit is in `docs/design-dialogue/audits/2026-10-11-fanika-field-width-role-model-audit.md`; its source/model verdict is conditional and its final acceptance gate remains open pending E2E/visual evidence.
