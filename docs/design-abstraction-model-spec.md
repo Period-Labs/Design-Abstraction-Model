@@ -83,6 +83,28 @@ relational Core. Their existence is nevertheless preserved by the
 Expression–Realization model and MAY be operationally collapsed into a
 Realization Black Box (see §4 and §5).
 
+### Repository ownership and contribution boundary (Owner decision, 2026-12-11)
+
+DAM is the independent abstract design model, not a shared project-design
+repository. Consumer projects own their design discussions, Intent and
+Expression decisions, specifications, ADRs, Site Manner, and realization
+records, even when they use DAM vocabulary. Applying DAM does not grant
+authority to update DAM, and does not require recording each application
+or example in this repository.
+
+A consumer MAY separately propose a generalized observation, independently
+useful evidence, pattern or model-level question. Such a contribution must
+state its abstraction, provenance and evidence, distinguish a new instance
+from a new pattern or model extension under §9, and be explicitly reviewed
+for admission. Project-specific records stay at their source; a reference
+to that source is sufficient. No routine copying, automatic promotion,
+or canonicalization of consumer design decisions. An approved DAM research
+dialogue may use concrete examples as evidence, without assuming ownership
+of the originating project's design.
+
+This ownership boundary takes precedence over any consumer work order or
+agent instruction directing routine project design records into DAM.
+
 ## Requirements
 
 ### 1. Vocabulary
@@ -425,7 +447,7 @@ without being redefined per target.
 
 ### 9. New instance vs. new pattern vs. model extension
 
-Given a new case to classify:
+For DAM research or a separately admitted contribution (not routine consumer work), given a new case to classify:
 
 1. **New instance** — the case fits an already-named pattern in the
    Pattern Library exactly (e.g. another image+caption occurrence). Add it
