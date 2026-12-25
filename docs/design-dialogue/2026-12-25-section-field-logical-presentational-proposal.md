@@ -89,6 +89,16 @@ places is a test proposed by the AI after the six pairs were read, and has not
 been tried on new ones. The AI also chose the pairs, and gave its reading
 before the Owner answered.
 
+**Relation to pull request #2** (branch `exp/dam-v0.1-engine`).
+
+- Struct is binary by origin. It came from the question of what to call a
+  two-part structure such as a title and its text. The Struct decision in #2
+  (2026-08-17) uses the same name for a set of parts that are transformed
+  together. That is a separate concept. This proposal does not decide its name.
+- "Alike members form a Stack" has a precedent in #2. Its hypothesis of
+  2026-08-18 defines Stack as repetition of the same or the same-shaped unit,
+  and describes Struct as a relation between two different terms.
+
 ## 2. Section and Field are two sides of one unit
 
 **Now.** Section groups one or more Fields. Field is a scope of consistent
